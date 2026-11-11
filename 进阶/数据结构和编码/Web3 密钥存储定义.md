@@ -1,13 +1,20 @@
 ---
 title: "Web3 秘密存储定义"
-description: "Web3 秘密存储的正式定义"
+description: "Web3 秘密存储（keystore）第 3 版格式的正式定义：密钥派生、MAC 校验、加密参数与测试向量。"
 lang: zh
 sidebarDepth: 2
 ---
 
-为了让你的应用在以太坊上运行，你可以使用 web3.js 库提供的 web3 对象。在底层，它通过 RPC 调用与本地节点进行通信。[web3](https://github.com/ethereum/web3.js/) 可以与任何暴露了 RPC 层的以太坊节点配合使用。
+> **本文要点**
+> - 秘密存储（keystore）文件把账户私钥用密码加密后存成 JSON，本文是第 3 版格式的定义
+> - 密码经 KDF（最低要求支持 PBKDF2）派生出密钥，再用 MAC 校验密码是否正确
+> - 密文用对称算法解密，最低要求 AES-128-CTR，算法密钥取派生密钥最左 16 字节
+> - 文件按 UUID 命名存放在 keystore 目录，不直接暴露账户地址
+> - 附 PBKDF2-SHA-256 和 Scrypt 两组完整测试向量
 
-`web3` 包含 `eth` 对象 - web3.eth。
+要让应用在以太坊上运行，可以使用 web3.js 库提供的 web3 对象。它在底层通过 RPC 调用与本地节点通信；[web3](https://github.com/ethereum/web3.js/) 可以配合任何暴露了 RPC 层的以太坊节点使用。
+
+`web3` 包含 `eth` 对象，即 web3.eth。
 
 ```js
 var fs = require("fs")
@@ -25,28 +32,28 @@ fs.readFile("keyfile.json", (err, data) => {
  */
 ```
 
-本文档介绍了 Web3 秘密存储定义的**第 3 版**。
+本文档介绍 Web3 秘密存储定义的**第 3 版**。
 
 ## 定义 {#definition}
 
-文件的实际编码和解码与第 1 版相比基本保持不变，只是加密算法不再固定为 AES-128-CBC（现在最低要求是 AES-128-CTR）。大多数含义/算法与第 1 版相似，除了 `mac`，它是派生密钥左起第二组 16 字节与完整 `ciphertext` 拼接后的 SHA3 (Keccak-256) 哈希值。
+文件的实际编解码与第 1 版基本一致，只是加密算法不再固定为 AES-128-CBC（现在最低要求是 AES-128-CTR）。大多数含义和算法与第 1 版相似，除了 `mac`：它是派生密钥左起第二组 16 字节与完整 `ciphertext` 拼接后的 SHA3（Keccak-256）哈希值。
 
-密钥文件直接存储在 `~/.web3/keystore`（对于类 Unix 系统）和 `~/AppData/Web3/keystore`（对于 Windows 系统）中。它们可以命名为任何名称，但一个好的约定是 `<uuid>.json`，其中 `<uuid>` 是分配给密钥的 128 位 UUID（作为密钥地址的保护隐私的代理）。
+密钥文件直接存放在 `~/.web3/keystore`（类 Unix 系统）或 `~/AppData/Web3/keystore`（Windows）。文件名可以随意取，但好的约定是 `<uuid>.json`：`<uuid>` 是分配给该密钥的 128 位 UUID，作为密钥地址的隐私保护替身。
 
-所有此类文件都有一个关联的密码。要派生给定 `.json` 文件的密钥，首先要派生该文件的加密密钥；这是通过获取文件密码并将其传递给 `kdf` 键所描述的密钥派生函数（KDF）来完成的。KDF 函数中依赖于 KDF 的静态和动态参数在 `kdfparams` 键中描述。
+每个文件都关联一个密码。要派生某个 `.json` 文件的密钥，先把文件密码交给 `kdf` 键描述的密钥派生函数（KDF）；KDF 所需的静态和动态参数写在 `kdfparams` 键里。
 
 所有满足最低合规要求的实现都必须支持 PBKDF2，表示为：
 
 - `kdf`: `pbkdf2`
 
-对于 PBKDF2，kdfparams 包括：
+PBKDF2 的 kdfparams 包括：
 
-- `prf`：必须是 `hmac-sha256`（未来可能会扩展）；
-- `c`：迭代次数；
-- `salt`：传递给 PBKDF 的盐值；
-- `dklen`：派生密钥的长度。必须 >= 32。
+- `prf`：必须是 `hmac-sha256`（未来可能扩展）
+- `c`：迭代次数
+- `salt`：传给 PBKDF 的盐值
+- `dklen`：派生密钥长度，必须 >= 32
 
-一旦派生出文件的密钥，就应该通过派生 MAC 来验证它。MAC 的计算方式应为：将派生密钥左起第二组 16 字节与 `ciphertext` 键的内容拼接成字节数组，然后计算该字节数组的 SHA3 (Keccak-256) 哈希值，即：
+派生出文件密钥后，应先通过 MAC 验证它：把派生密钥左起第二组 16 字节与 `ciphertext` 键的内容拼接成字节数组，计算该数组的 SHA3（Keccak-256）哈希，即：
 
 ```js
 KECCAK(DK[16..31] ++ <ciphertext>)
@@ -54,23 +61,23 @@ KECCAK(DK[16..31] ++ <ciphertext>)
 
 （其中 `++` 是拼接运算符）
 
-应将此值与 `mac` 键的内容进行比较；如果它们不同，则应要求提供其他密码（或取消操作）。
+把结果与 `mac` 键的内容比较；如果不同，应要求提供其他密码（或取消操作）。
 
-在验证了文件的密钥之后，可以使用由 `cipher` 键指定并通过 `cipherparams` 键进行参数化的对称加密算法，来解密密文（文件中的 `ciphertext` 键）。如果派生密钥的大小与算法的密钥大小不匹配，则应使用补零后派生密钥最右侧的字节作为该算法的密钥。
+验证通过后，用 `cipher` 键指定、`cipherparams` 键参数化的对称加密算法解密密文（文件中的 `ciphertext` 键）。如果派生密钥的大小与算法要求的密钥大小不匹配，应把派生密钥补零后取最右侧的字节作为算法密钥。
 
 所有满足最低合规要求的实现都必须支持 AES-128-CTR 算法，表示为：
 
 - `cipher: aes-128-ctr`
 
-该密码算法接受以下参数，作为 cipherparams 键的子键提供：
+该算法接受以下参数，作为 cipherparams 键的子键提供：
 
-- `iv`：密码算法的 128 位初始化向量。
+- `iv`：128 位初始化向量
 
-密码算法的密钥是派生密钥最左侧的 16 字节，即 `DK[0..15]`
+算法密钥取派生密钥最左侧的 16 字节，即 `DK[0..15]`。
 
-密钥的创建/加密基本上应该是这些说明的逆过程。请确保 `uuid`、`salt` 和 `iv` 是真正的随机数。
+创建/加密密钥基本就是上述过程的逆操作。务必确保 `uuid`、`salt` 和 `iv` 是真正的随机数。
 
-除了应作为版本“硬”标识符的 `version` 字段外，实现还可以使用 `minorversion` 来跟踪对格式进行的较小的、非破坏性的更改。
+除了作为版本「硬」标识的 `version` 字段，实现还可以用 `minorversion` 跟踪对格式的微小、非破坏性变更。
 
 ## 测试向量 {#test-vectors}
 
@@ -84,7 +91,7 @@ KECCAK(DK[16..31] ++ <ciphertext>)
 
 ### PBKDF2-SHA-256 {#pbkdf2-sha-256}
 
-使用 `AES-128-CTR` 和 `PBKDF2-SHA-256` 的测试向量：
+使用 `AES-128-CTR` 和 `PBKDF2-SHA-256` 的测试向量。
 
 `~/.web3/keystore/3198bc9c-6672-5ab3-d9954942343ae5b6.json` 的文件内容：
 
@@ -153,18 +160,18 @@ KECCAK(DK[16..31] ++ <ciphertext>)
 
 ## 与第 1 版的变更 {#alterations-from-v2}
 
-此版本修复了与[此处](https://github.com/ethereum/homestead-guide/blob/master/old-docs-for-reference/go-ethereum-wiki.rst/Passphrase-protected-key-store-spec.rst)发布的第 1 版的几个不一致之处。简而言之，这些变更是：
+此版本修复了[这里](https://github.com/ethereum/homestead-guide/blob/master/old-docs-for-reference/go-ethereum-wiki.rst/Passphrase-protected-key-store-spec.rst)发布的第 1 版规范中的几处不一致：
 
-- 大小写不合理且不一致（scrypt 小写，Kdf 混合大小写，MAC 大写）。
-- 地址是不必要的，并且会损害隐私。
-- `Salt` 本质上是密钥派生函数的参数，应该与它关联，而不是与一般的加密技术关联。
-- _SaltLen_ 是不必要的（只需从 Salt 派生即可）。
-- 给出了密钥派生函数，但加密算法却是硬性指定的。
-- `Version` 本质上是数字，却是一个字符串（使用字符串可以实现结构化版本控制，但对于很少更改的配置文件格式来说，这可以被视为超出了范围）。
-- `KDF` 和 `cipher` 在概念上是同级概念，但组织方式却不同。
-- `MAC` 是通过一段与空格无关的数据计算出来的（！）
+- 大小写混乱且不统一（scrypt 小写、Kdf 混合大小写、MAC 大写）
+- 地址字段没有必要，还损害隐私
+- `Salt` 本质上是密钥派生函数的参数，应跟 KDF 关联，而不是跟加密算法整体关联
+- _SaltLen_ 多余（从 Salt 本身就能得到长度）
+- 密钥派生函数可配置，加密算法却被硬性指定
+- `Version` 本质是数字却写成字符串（字符串能做结构化版本控制，但对极少变更的配置文件格式来说超出了需要）
+- `KDF` 和 `cipher` 概念上是同级，组织方式却不同
+- `MAC` 的计算对象是一段与空白无关的数据（！）
 
-对格式进行了更改，以提供以下文件，其功能等同于前面链接页面上给出的示例：
+格式修改后，下面这个文件与前述链接页面中的示例功能等价：
 
 ```json
 {
@@ -192,4 +199,4 @@ KECCAK(DK[16..31] ++ <ciphertext>)
 
 ## 与第 2 版的变更 {#alterations-from-v2-2}
 
-第 2 版是一个早期的 C++ 实现，存在一些错误。所有基本要素与该版本相比保持不变。
+第 2 版是一个早期 C++ 实现，存在一些错误。与该版本相比，所有基本要素保持不变。

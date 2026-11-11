@@ -1,84 +1,89 @@
 ---
 title: "去中心化交易所 (DEX) 设计最佳实践"
-description: "解释代币兑换 UX/UI 决策的指南。"
+description: "代币兑换界面的 UX/UI 决策指南：结构、关键信息、按钮行为与风格变体。"
 lang: zh
 ---
 
-自 2018 年尤尼斯瓦普推出以来，已有数百个去中心化交易所 (DEX) 在数十个不同的链上推出。
-其中许多引入了新元素或添加了它们自己的特色，但界面总体上保持不变。
+> **本文要点**
+> - DEX 界面已高度趋同：主表单 + 按钮 + 详情面板三件套，这是行业「实时演化」筛选出的结果
+> - 必备信息：钱包余额、Max 按钮、法币等值、价格影响；专业细节按需折叠
+> - 授权（approve）不要单独设按钮，合并进「兑换」流程；按钮本身可以兼任错误提示和快捷操作
+> - 文末附 Figma 线框图工具包，可直接拿去搭自己的设计
 
-造成这种情况的一个原因是[雅各布定律 (Jakob’s Law)](https://lawsofux.com/jakobs-law/)：
+自 2018 年 Uniswap 上线以来，几十条链上涌现了数百个去中心化交易所（DEX）。各家都加了自己的特色，但界面整体形态几乎没变。
 
-> 用户将大部分时间花在其他网站上。这意味着用户更希望你的网站与他们已经了解的所有其他网站的运作方式相同。
+原因之一是[雅各布定律（Jakob's Law）](https://lawsofux.com/jakobs-law/)：
 
-多亏了尤尼斯瓦普、Pancakeswap 和 Sushiswap 等早期创新者，去中心化金融 (DeFi) 用户对去中心化交易所的外观有了共同的认知。
-因此，类似“最佳实践”的东西正在涌现。我们看到越来越多的设计决策在各个网站中被标准化。你可以将去中心化交易所的演变视为一个巨大的实时测试案例。行之有效的设计被保留下来，而无效的则被淘汰。虽然仍有展现个性的空间，但去中心化交易所应该符合某些标准。
+> 用户把大部分时间花在别的网站上，所以他们希望你的网站和他们已经熟悉的网站运作方式一致。
 
-本文总结了：
-- 应该包含哪些内容
-- 如何使其尽可能易用
-- 定制设计的主要方法
+得益于 Uniswap、PancakeSwap、SushiSwap 这些早期探索者，DeFi 用户对「DEX 长什么样」已经有了共同认知，一套事实上的最佳实践正在形成。可以把 DEX 的演化看作一场巨大的实时 A/B 测试：有效的设计被保留，无效的被淘汰。个性仍有空间，但基本标准应当遵守。
 
-所有的示例线框图都是专门为本文制作的，尽管它们都基于真实项目。
+本文总结三件事：
 
-底部还包含了 Figma 工具包——请随意使用它来加速你自己的线框图设计！
+- 界面应该包含哪些内容
+- 如何让它尽可能易用
+- 定制化设计的主要方向
+
+文中所有线框图都是为本文专门绘制的，但均基于真实项目。文末附有 Figma 工具包，欢迎用来加速你自己的线框图设计。
 
 ## 去中心化交易所的基本剖析 {#basic-anatomy-of-a-dex}
 
-用户界面 (UI) 通常包含三个元素：
+DEX 界面通常由三个元素组成：
+
 1. 主表单
 2. 按钮
 3. 详情面板
 
-![Generic DEX UI, showing the three main elements](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/1.png)
-
+![通用 DEX 界面，展示三个主要元素](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/1.png)
 
 ## 变体 {#variations}
 
-这将是本文的一个常见主题，但这些元素有多种不同的组织方式。“详情面板”可以：
-- 在按钮上方
-- 在按钮下方
-- 隐藏在手风琴面板中
-- 和/或在“预览”模态框中
-  
-注意：“预览”模态框是可选的，但如果你在主 UI 上显示的细节很少，它就变得必不可少了。
+这三个元素有多种组织方式，「详情面板」可以：
+
+- 放在按钮上方
+- 放在按钮下方
+- 收进折叠面板（accordion）
+- 和/或放进「预览」弹窗
+
+注意：预览弹窗是可选的——但如果你在主界面上展示的细节很少，它就变得必不可少。
 
 ## 主表单的结构 {#structure-of-the-main-form}
 
-这是你实际选择要兑换哪个代币的框。该组件由一行中的一个输入字段和一个小按钮组成。
+主表单是用户选择兑换代币的地方，核心是一行输入框加一个代币选择按钮。
 
-去中心化交易所通常在上方一行和下方一行显示额外的细节，尽管这可以有不同的配置。
+DEX 通常在这一行的上方和下方各加一行辅助信息，具体配置可以变化。
 
-![Input row, with a details row above and below](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/2.png)
+![输入行，上下各有一行辅助信息](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/2.png)
 
 ## 变体 {#variations2}
 
-这里展示了两种 UI 变体；一种没有任何边框，创造了一种非常开放的设计，另一种输入行有边框，从而将焦点集中在该元素上。
+两种常见风格：一种完全无边框，视觉开放；另一种给输入行加边框，把焦点集中到这个元素上。
 
-![Two UI variations of the main form](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/3.png)
+![主表单的两种 UI 变体](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/3.png)
 
-这种基本结构允许在设计中显示**四个关键信息**：每个角落一个。如果只有顶部/底部一行，那么就只有两个位置。
+这种基本结构留出了**四个关键信息位**——上下两行的四个角各一个。如果只有一行辅助信息，就只有两个位置。
 
-在去中心化金融 (DeFi) 的演变过程中，这里包含了许多不同的内容。
+DeFi 发展过程中，这四个位置放过各种各样的内容。
 
 ## 需包含的关键信息 {#key-info-to-include}
 
 - 钱包余额
-- 最大值 (Max) 按钮
+- 最大值（Max）按钮
 - 法币等值金额
-- 对“接收”金额的价格影响
+- 「接收」金额的价格影响
 
-在去中心化金融 (DeFi) 的早期，法币等值金额通常是缺失的。如果你正在构建任何类型的 Web3 项目，显示法币等值金额是必不可少的。用户仍然习惯以当地货币来思考，因此为了匹配现实世界的心理模型，应该包含这一点。
+早期 DeFi 产品常常不显示法币等值，但今天做任何 Web3 产品都应该显示：用户仍然习惯用本国货币思考，这是贴合现实心智模型的基本要求。
 
-在第二个字段（你选择要兑换成哪个代币的字段）中，你还可以通过计算输入金额和估计输出金额之间的差值，在法币金额旁边包含价格影响。这是一个非常有用且值得包含的细节。
+在第二个输入框（选择目标代币的那一行），可以用输入金额与预估输出金额的差值算出价格影响，显示在法币金额旁边——非常实用的细节。
 
-百分比按钮（例如 25%、50%、75%）可能是一个有用的功能，但它们占用更多空间，增加了更多号召性用语，并增加了更多心理负担。百分比滑块也是如此。其中一些 UI 决策将取决于你的品牌和用户类型。
+百分比按钮（25%、50%、75%）和百分比滑块是有用的功能，但占空间、增加操作点和心理负担，要不要加取决于你的品牌和用户类型。
 
-额外的细节可以显示在主表单下方。由于此类信息主要面向专业用户，因此合理的做法是：
-- 尽可能保持极简，或者；
-- 将其隐藏在手风琴面板中
+更多细节可以放在主表单下方。这类信息主要面向专业用户，合理的做法是：
 
-![Details shown in the corners of that main form](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/4.png)
+- 尽可能精简，或者
+- 收进折叠面板
+
+![主表单四角展示关键细节](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/4.png)
 
 ## 需包含的额外信息 {#extra-info-to-include}
 
@@ -91,127 +96,107 @@ lang: zh
 - 其他费用
 - 订单路由
 
-可以说，其中一些细节可能是可选的。
+其中一些可以说是可选的。
 
-订单路由很有趣，但对大多数用户来说并没有太大区别。
+订单路由看起来有趣，但对大多数用户没什么实际影响。另一些细节只是同一件事的不同说法：「最低接收量」和「滑点」是一枚硬币的两面——滑点设为 1%，最低接收量 = 预期输出 − 1%。有的界面把预期金额、最低金额、滑点全列出来，有用，但冗余。何况大多数用户根本不会改默认滑点。
 
-其他一些细节只是用不同的方式重述同一件事。例如，“最低接收量”和“滑点”是同一枚硬币的两面。如果你将滑点设置为 1%，那么你预期接收的最低金额 = 预期输出 - 1%。一些 UI 会显示预期金额、最低金额和滑点……这很有用，但可能有些多余。 
+「价格影响」通常已经显示在「接收」行的法币金额旁边（括号里）。这是个好细节——但既然这里有了，详情面板里还要再显示一次吗？预览弹窗里再来一次？
 
-无论如何，大多数用户都会保留默认滑点。
+许多用户（尤其是小额兑换的）不关心这些细节：输入数字，点兑换，完事。
 
-“价格影响”通常显示在“接收”字段中法币等值金额旁边的括号内。这是一个很棒的 UX 细节，但如果它显示在这里，真的还需要在下方再次显示吗？然后在预览屏幕上再显示一次？
+![有些细节展示的是同一件事](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/5.png)
 
-许多用户（尤其是那些兑换小额资金的用户）不会关心这些细节；他们只会输入一个数字并点击兑换。
+具体展示哪些，取决于你的受众和你想让产品呈现什么气质。
 
-![Some details show the same thing](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/5.png)
+如果详情面板里放了滑点容差，就应该让它在那里直接可编辑。这是「加速器」的典型例子：一个巧妙的 UX 技巧，让熟练用户更快，又不影响整体可用性。
 
-确切显示哪些细节将取决于你的受众以及你希望应用程序具有什么样的感觉。
+![滑点可以直接在详情面板中修改](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/6.png)
 
-如果你确实在详情面板中包含了滑点容差，你也应该让它直接在这里可编辑。这是“加速器”的一个很好的例子；一个巧妙的 UX 技巧，可以加快有经验用户的流程，而不会影响应用程序的整体可用性。
-
-![Slippage can be controlled from the details panel](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/6.png)
-
-仔细思考不仅是一个屏幕上的某一条特定信息，而是整个流程，这是一个好主意：
-在主表单中输入数字 → 浏览详情 → 点击进入预览屏幕（如果你有预览屏幕）。 
-详情面板应该始终可见，还是需要用户点击才能展开？
-你应该通过添加预览屏幕来制造摩擦吗？这迫使用户放慢速度并考虑他们的交易，这可能很有用。但他们想再次看到所有相同的信息吗？在这一点上对他们最有用的是什么？
+好的做法是思考整个流程，而不只是单个屏幕上的单条信息：主表单输入数字 → 浏览详情 → 点进预览弹窗（如果有的话）。详情面板应该常驻可见，还是点击展开？要不要用预览弹窗刻意制造一点「摩擦」，让用户慢下来核对交易？这可能有价值——但他们真的想再看一遍完全相同的信息吗？此刻对他们最有用的是什么？
 
 ## 设计选项 {#design-options}
 
-如前所述，这在很大程度上取决于你的个人风格
-你的用户是谁？
-你的品牌是什么？
-你想要一个显示每个细节的“专业”界面，还是想要极简主义？
-即使你的目标是希望获得所有可能信息的专业用户，你仍然应该记住艾伦·库珀 (Alan Cooper) 的名言：
+前面说过，这在很大程度上取决于你的风格定位：用户是谁？品牌是什么？想要展示每个细节的「专业」界面，还是极简主义？
 
-> 无论你的界面多么漂亮，多么酷炫，如果能少一点就更好了。
+即使你的目标是掌握一切信息的专业用户，也请记住艾伦·库珀（Alan Cooper）的名言：
+
+> 无论你的界面多么漂亮、多么酷炫，如果能少一点就更好了。
 
 ### 结构 {#structure}
 
-- 代币在左侧，或代币在右侧
-- 2 行或 3 行
-- 细节在按钮上方或下方
-- 细节展开、最小化或不显示
+- 代币选择按钮在左还是在右
+- 2 行还是 3 行
+- 详情在按钮上方还是下方
+- 详情展开、最小化还是不显示
 
 ### 组件样式 {#component-style}
 
-- 留白
-- 轮廓
-- 填充
+- 留白（empty）
+- 轮廓（outlined）
+- 填充（filled）
 
-从纯粹的 UX 角度来看，UI 样式的重要性不如你想象的那么大。视觉趋势循环往复，很多偏好都是主观的。
+纯从 UX 角度看，视觉样式的重要性没有想象中那么大：视觉趋势循环往复，很多偏好是主观的。
 
-感受这一点并思考各种不同配置的最简单方法是查看一些示例，然后自己进行一些实验。
+感受差异最好的办法是看示例、自己动手试。附带的 Figma 工具包里有留白、轮廓、填充三种组件，下面的示例展示了它们的不同组合方式：
 
-包含的 Figma 工具包包含留白、轮廓和填充组件。
+![填充风格的 3 行布局](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/7.png)
 
-看看下面的示例，了解将它们组合在一起的不同方式：
+![轮廓风格的 3 行布局](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/8.png)
 
-![3 rows in a filled style](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/7.png)
+![留白风格的 2 行布局](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/9.png)
 
-![3 rows in a outlined style](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/8.png)
+![轮廓风格的 3 行布局，带详情面板](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/10.png)
 
-![2 rows in an empty style](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/9.png)
+![3 行布局，仅输入行用轮廓风格](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/11.png)
 
-![3 rows in an outlined style, with a details panel](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/10.png)
-
-![3 rows with the input row in an outlined style](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/11.png)
-
-![2 rows in a filled style](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/12.png)
+![填充风格的 2 行布局](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/12.png)
 
 ## 但是代币应该放在哪一边？ {#but-which-side-should-the-token-go-on}
 
-归根结底，它可能对可用性没有太大影响。然而，有几件事需要记住，这可能会让你倾向于某一种方式。
+说到底，这对可用性影响不大，但有几个因素可能让你倾向某一边。
 
-看到这种风尚随时间推移而改变，还是挺有趣的。尤尼斯瓦普最初将代币放在左侧，但后来将其移到了右侧。Sushiswap 在设计升级期间也做出了这一改变。大多数（但不是所有）协议都纷纷效仿。
+观察这个潮流随时间变化挺有意思：Uniswap 最初把代币放在左侧，后来移到了右侧；SushiSwap 在改版时也做了同样的改变，大多数（不是全部）协议跟进。
 
-传统上，金融惯例将货币符号放在数字之前，例如 $50、€50、£50，但我们*说* 50 美元、50 欧元、50 英镑。
+传统金融惯例把货币符号放在数字前面（$50、€50、£50），但我们*说*的是「50 美元」。对普通用户——尤其是从左到右、从上到下阅读的人——代币在右侧可能更自然。
 
-对于普通用户——尤其是从左到右、从上到下阅读的人——代币在右侧可能感觉更自然。
+![代币在左侧的界面](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/13.png)
 
-![A UI with tokens on the left](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/13.png)
+代币在左、数字全部右对齐，布局对称美观，这是优点；但也有缺点。格式塔心理学的接近法则（law of proximity）指出：靠得近的元素会被认为相关。代币余额和代币本身直接相关，且每次换代币都会变，所以余额放在代币选择按钮旁边更合理——挪到代币下方也行，但会破坏对称性。
 
-将代币放在左侧，所有数字放在右侧看起来令人愉悦地对称，这是一个优点，但这种布局还有另一个缺点。
-
-接近法则指出，靠得近的物品会被认为是相关的。因此，我们希望将相关的物品放在一起。代币余额与代币本身直接相关，并且每当选择新代币时都会发生变化。因此，将代币余额放在代币选择按钮旁边稍微更合理一些。它可以移到代币下方，但这会破坏布局的对称性。
-
-最终，这两种选项都有优缺点，但有趣的是，趋势似乎是倾向于将代币放在右侧。
+两种方案各有利弊，不过目前的趋势是代币放右侧。
 
 ## 按钮行为 {#button-behavior}
 
-不要为授权设置单独的按钮。也不要为授权设置单独的点击。用户想要兑换，所以只需在按钮上写“兑换”，并将授权作为第一步启动。模态框可以通过步进器显示进度，或者显示一个简单的“交易 1/2 - 授权中”通知。
+不要为授权（approve）单独设按钮，也不要让用户单独点一次。用户想的是「兑换」，按钮就写「兑换」，把授权作为流程的第一步自动启动。弹窗里用步进器展示进度，或者简单提示「交易 1/2 — 授权中」。
 
-![A UI with separate buttons for approve and swap](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/14.png)
+![授权和兑换分成两个按钮的界面（不推荐）](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/14.png)
 
-![A UI with one button that says approve](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/15.png)
+![只有一个按钮、显示「授权」的界面](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/15.png)
 
 ### 按钮作为上下文帮助 {#button-as-contextual-help}
 
-按钮可以兼作警报！
+按钮可以兼任提示！
 
-这在 Web3 之外实际上是一种相当不寻常的设计模式，但在 Web3 内部已成为标准。这是一个很好的创新，因为它节省了空间，并保持了注意力的集中。
+这在 Web3 之外很少见，但在 Web3 里已是标准做法。它省空间、聚焦注意力，是个好创新。
 
-如果主要操作——兑换——由于错误而不可用，可以通过按钮解释原因，例如：
+当主操作（兑换）因错误不可用时，用按钮本身解释原因：
 
 - 切换网络
 - 连接钱包
-- 各种错误
+- 各种错误状态
 
-按钮也可以**映射到需要执行的操作**。例如，如果用户因为在错误的网络上而无法兑换，按钮应该显示“切换到以太坊”，当用户点击按钮时，它应该将网络切换到以太坊。这显著加快了用户流程。
+按钮还可以**直接映射到需要执行的操作**：用户因为网络不对而无法兑换时，按钮显示「切换到以太坊」，点一下就直接切网络。这显著加快了用户流程。
 
-![Key actions being initiated from the main CTA](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/16.png)
+![从主 CTA 直接发起关键操作](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/16.png)
 
-![Error message shown within the main CTA](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/17.png)
+![主 CTA 内显示错误信息](https://ethereum.org/content/developers/docs/design-and-ux/dex-design-best-practice/17.png)
 
 ## 使用此 Figma 文件构建你自己的设计 {#build-your-own-with-this-figma-file}
 
-多亏了多个协议的辛勤工作，去中心化交易所的设计有了很大改进。我们知道用户需要什么信息，我们应该如何展示它，以及如何使流程尽可能顺畅。
-希望本文能为你提供关于 UX 原则的扎实概述。 
+得益于众多协议的持续打磨，DEX 设计已经进步了很多：用户需要什么信息、该怎么展示、流程如何最顺畅，都有了相当清晰的答案。希望本文给了你一份扎实的 UX 原则概览。
 
-如果你想进行实验，请随意使用 Figma 线框图工具包。它尽可能保持简单，但具有足够的灵活性，可以通过各种方式构建基本结构。
+想动手实验的话，直接用这个 Figma 线框图工具包：它刻意保持简单，但足够灵活，能搭出各种基本结构。
 
 [Figma 线框图工具包](https://www.figma.com/community/file/1393606680816807382/dex-wireframes-kit)
 
-去中心化金融 (DeFi) 将继续发展，并且总有改进的空间。 
-
-祝你好运！
+DeFi 还会继续演化，改进空间永远存在。祝设计顺利！

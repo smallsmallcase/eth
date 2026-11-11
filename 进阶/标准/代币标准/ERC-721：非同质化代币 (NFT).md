@@ -1,36 +1,40 @@
 ---
 title: "ERC-721 非同质化代币标准"
-description: "了解 ERC-721，这是在以太坊上代表独特数字资产的非同质化代币 (NFT) 标准。"
+description: "了解 ERC-721：在以太坊上代表独特数字资产的非同质化代币（NFT）标准。"
 lang: zh
 ---
+
+> **本文要点**
+> - ERC-721 是非同质化代币（NFT）的标准：每个代币独一无二，由 tokenId 标识
+> - 合约地址 + tokenId 的组合全局唯一，dapp 可以把它映射到任何独特资产
+> - 文中给出标准的方法与事件定义，并用加密猫合约演示 Web3.py 查询
+> - 文末列出加密猫、ENS、无聊猿游艇俱乐部等流行 NFT 项目
 
 ## 简介 {#introduction}
 
 **什么是非同质化代币？**
 
-非同质化代币 (NFT) 用于以独特的方式标识某物或某人。这种类型的代币非常适合用于提供收藏品、访问密钥、彩票、音乐会和体育比赛的编号座位等平台。这种特殊类型的代币具有惊人的潜力，因此它值得拥有一个适当的标准，而 ERC-721 就是为了解决这个问题而诞生的！
+非同质化代币（NFT）用来独一无二地标识某物或某人。这类代币非常适合收藏品、访问密钥、彩票，以及音乐会和体育比赛的编号座位等场景。潜力巨大，因此需要一套专门的标准——ERC-721 应运而生。
 
 **什么是 ERC-721？**
 
-ERC-721 引入了 NFT 的标准，换句话说，这种类型的代币是独一无二的，并且可以与来自同一个智能合约的另一个代币具有不同的价值，这可能是由于它的年龄、稀有度，甚至像它的外观等其他因素。等等，外观？
+ERC-721 定义了 NFT 的标准：每个代币都是独一无二的，即使来自同一个智能合约，两个代币的价值也可能不同——年龄、稀有度，甚至外观等因素都会影响价值。
 
-是的！所有的 NFT 都有一个名为 `tokenId` 的 `uint256` 变量，因此对于任何 ERC-721 合约，`contract address, uint256 tokenId` 对必须是全局唯一的。也就是说，去中心化应用 (dapp) 可以有一个“转换器”，它使用 `tokenId` 作为输入，并输出一些很酷的东西的图像，比如僵尸、武器、技能或令人惊叹的猫咪！
+外观？没错。每个 NFT 都有一个名为 `tokenId` 的 `uint256` 变量。对任何 ERC-721 合约来说，`contract address, uint256 tokenId` 这个组合必须全局唯一。于是去中心化应用（dapp）可以做一个「转换器」：输入 `tokenId`，输出对应的图像——僵尸、武器、技能，或者一只令人惊叹的猫咪。
 
 ## 前提条件 {#prerequisites}
 
-- [账户](/developers/docs/accounts/)
-- [智能合约](/developers/docs/smart-contracts/)
-- [代币标准](/developers/docs/standards/tokens/)
+先了解[账户](../../../基础主题/账户.md)、[智能合约](../../../以太坊技术栈/智能合约/智能合约.md)和[代币标准](代币标准.md)。
 
 ## 正文 {#body}
 
-ERC-721（[以太坊](/)征求意见稿 721）由 William Entriken、Dieter Shirley、Jacob Evans 和 Nastassia Sachs 于 2018 年 1 月提出，是一个非同质化代币标准，它在智能合约中实现了代币的 API。
+ERC-721（[以太坊](https://ethereum.org/zh/)征求意见稿 721）由 William Entriken、Dieter Shirley、Jacob Evans 和 Nastassia Sachs 于 2018 年 1 月提出，是在智能合约中实现代币 API 的非同质化代币标准。
 
-它提供了诸如将代币从一个账户转账到另一个账户、获取账户的当前代币余额、获取特定代币的所有者以及网络上可用代币的总供应量等功能。除此之外，它还有一些其他功能，例如授权第三方账户可以转移某个账户中的一定数量的代币。
+它提供的功能包括：把代币从一个账户转到另一个账户、查询账户的代币余额、查询某个代币的所有者、查询代币总供应量。此外还支持授权第三方账户转移某个账户中的代币。
 
-如果一个智能合约实现了以下方法和事件，它就可以被称为 ERC-721 非同质化代币合约，并且一旦部署，它将负责跟踪在以太坊上创建的代币。
+智能合约只要实现了下面的方法和事件，就是 ERC-721 非同质化代币合约；部署之后，它负责记录和管理这些代币在以太坊上的流通。
 
-来自 [EIP-721](https://eips.ethereum.org/EIPS/eip-721)：
+以下来自 [EIP-721](https://eips.ethereum.org/EIPS/eip-721)：
 
 ### 方法 {#methods}
 
@@ -56,11 +60,11 @@ ERC-721（[以太坊](/)征求意见稿 721）由 William Entriken、Dieter Shir
 
 ### 示例 {#web3py-example}
 
-让我们看看标准为何如此重要，它使我们能够轻松检查以太坊上的任何 ERC-721 代币合约。我们只需要合约应用程序二进制接口 (ABI) 即可创建任何 ERC-721 代币的接口。正如你在下面看到的，我们将使用一个简化的 ABI，使其成为一个低门槛的示例。
+统一接口的价值在于：检查以太坊上任何 ERC-721 代币合约都非常简单。只需要合约的应用二进制接口（ABI），就能与任意 ERC-721 代币交互。下面的示例使用一份简化 ABI，把门槛降到最低。
 
 #### Web3.py 示例 {#web3py-example-2}
 
-首先，确保你已经安装了 [Web3.py](https://web3py.readthedocs.io/en/stable/quickstart.html#installation) Python 库：
+先安装 [Web3.py](https://web3py.readthedocs.io/en/stable/quickstart.html#installation) Python 库：
 
 ```
 pip install web3
@@ -169,9 +173,7 @@ if recent_tx:
     print(f"{name} [{symbol}] NFTs {kitty_id} is pregnant: {is_pregnant}")
 ```
 
-加密猫合约除了标准事件外，还有一些有趣的事件。
-
-让我们检查其中的两个，`Pregnant` 和 `Birth`。
+加密猫合约除了标准事件，还有一些有趣的事件。来看其中两个：`Pregnant` 和 `Birth`。
 
 ```python
 # 使用怀孕和出生事件 ABI 获取有关新加密猫的信息。
@@ -227,26 +229,26 @@ recent_births = [get_event_data(w3.codec, ck_extra_events_abi[1], log)["args"] f
 
 ## 流行的 NFT {#popular-nfts}
 
-- [Etherscan NFT 追踪器](https://etherscan.io/nft-top-contracts) 按转账量列出了以太坊上的顶级 NFT。
-- [加密猫](https://www.cryptokitties.co/) 是一款围绕可繁殖、可收藏且非常可爱的生物（我们称之为加密猫）为中心的游戏。
-- [Sorare](https://sorare.com/) 是一款全球梦幻足球游戏，你可以在其中收集限量版收藏品，管理你的球队并竞争赢取奖品。
-- [以太坊域名服务 (ENS)](https://ens.domains/) 提供了一种安全且去中心化的方式，使用简单、人类可读的名称来寻址区块链内外的资源。
-- [POAP](https://poap.xyz) 向参加活动或完成特定操作的人提供免费的 NFT。POAP 可以免费创建和分发。
-- [Unstoppable Domains](https://unstoppabledomains.com/) 是一家总部位于旧金山的公司，在区块链上构建域名。区块链域名用人类可读的名称取代了加密货币地址，并可用于启用抗审查的网站。
-- [Gods Unchained Cards](https://godsunchained.com/) 是以太坊区块链上的一款集换式卡牌游戏 (TCG)，它使用 NFT 为游戏内资产带来真正的所有权。
-- [无聊猿游艇俱乐部 (Bored Ape Yacht Club)](https://boredapeyachtclub.com) 是 10,000 个独特 NFT 的集合，它不仅是一件可证明稀有的艺术品，还充当俱乐部的会员代币，提供随着社区努力而随时间增加的会员特权和福利。
+- [Etherscan NFT 追踪器](https://etherscan.io/nft-top-contracts)：按转账量列出以太坊上的顶级 NFT。
+- [加密猫](https://www.cryptokitties.co/)：一款围绕可繁殖、可收藏、非常可爱的生物（加密猫）展开的游戏。
+- [Sorare](https://sorare.com/)：全球梦幻足球游戏，收集限量版藏品、管理球队、竞争赢取奖品。
+- [以太坊域名服务（ENS）](https://ens.domains/)：用简单、人类可读的名称寻址区块链内外的资源，安全且去中心化。
+- [POAP](https://poap.xyz)：向参加活动或完成特定操作的人发放免费 NFT，创建和分发都免费。
+- [Unstoppable Domains](https://unstoppabledomains.com/)：一家总部位于旧金山的公司，在区块链上构建域名。区块链域名用人类可读的名称取代加密货币地址，还可用于搭建抗审查的网站。
+- [Gods Unchained Cards](https://godsunchained.com/)：以太坊上的集换式卡牌游戏（TCG），用 NFT 让玩家真正拥有游戏内资产。
+- [无聊猿游艇俱乐部（Bored Ape Yacht Club）](https://boredapeyachtclub.com)：10,000 个独特 NFT 的集合。每个 NFT 既是可证明稀缺的艺术品，也是俱乐部的会员代币，会员特权和福利随社区发展不断增加。
 
 ## 延伸阅读 {#further-reading}
 
 - [EIP-721：ERC-721 非同质化代币标准](https://eips.ethereum.org/EIPS/eip-721)
-- [欧本齐柏林 - ERC-721 文档](https://docs.openzeppelin.com/contracts/3.x/erc721)
-- [欧本齐柏林 - ERC-721 实现](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC721/ERC721.sol)
+- [OpenZeppelin - ERC-721 文档](https://docs.openzeppelin.com/contracts/3.x/erc721)
+- [OpenZeppelin - ERC-721 实现](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC721/ERC721.sol)
 - [Alchemy NFT API](https://www.alchemy.com/docs/reference/nft-api-quickstart)
 
 ## 教程：在以太坊上使用非同质化代币 (ERC-721) 进行构建 {#tutorials}
 
-- [Vyper ERC-721 合约演练](/developers/tutorials/erc-721-vyper-annotated-code/) _– 用 Vyper 编写的完整 ERC-721 NFT 合约的带注释演练。_
-- [如何编写和部署 NFT（第 1/3 部分）](/developers/tutorials/how-to-write-and-deploy-an-nft/) _– 编写和部署你的第一个 ERC-721 智能合约的分步指南。_
-- [如何铸造 NFT（第 2/3 部分）](/developers/tutorials/how-to-mint-an-nft/) _– 如何使用你部署的智能合约和 Web3 铸造 ERC-721 NFT。_
-- [如何在钱包中查看你的 NFT（第 3/3 部分）](/developers/tutorials/how-to-view-nft-in-metamask/) _– 部署后如何在梅塔马斯克中显示你铸造的 NFT。_
-- [NFT 铸造器教程](/developers/tutorials/nft-minter/) _– 使用 React 前端、梅塔马斯克和 Alchemy 构建全栈 NFT 铸造去中心化应用 (dapp)。_
+- [Vyper ERC-721 合约演练](https://ethereum.org/zh/developers/tutorials/erc-721-vyper-annotated-code/) _– 用 Vyper 编写的完整 ERC-721 NFT 合约的带注释演练。_
+- [如何编写和部署 NFT（第 1/3 部分）](https://ethereum.org/zh/developers/tutorials/how-to-write-and-deploy-an-nft/) _– 编写和部署你的第一个 ERC-721 智能合约的分步指南。_
+- [如何铸造 NFT（第 2/3 部分）](https://ethereum.org/zh/developers/tutorials/how-to-mint-an-nft/) _– 如何使用你部署的智能合约和 Web3 铸造 ERC-721 NFT。_
+- [如何在钱包中查看你的 NFT（第 3/3 部分）](https://ethereum.org/zh/developers/tutorials/how-to-view-nft-in-metamask/) _– 部署后如何在 MetaMask 中显示你铸造的 NFT。_
+- [NFT 铸造器教程](https://ethereum.org/zh/developers/tutorials/nft-minter/) _– 使用 React 前端、MetaMask 和 Alchemy 构建全栈 NFT 铸造 dapp。_

@@ -1,43 +1,49 @@
 ---
 title: "JavaScript API 库"
-description: "介绍允许你从应用程序与区块链交互的 JavaScript 客户端库。"
+description: "介绍能让你从应用程序与以太坊区块链交互的 JavaScript 客户端库。"
 lang: zh
 ---
 
-为了让 Web 应用程序与以太坊区块链交互（即读取区块链数据和/或向网络发送交易），它必须连接到一个以太坊节点。
+> **本文要点**
+> - 应用要读写以太坊，必须连接一个以太坊节点；所有客户端都实现了统一的 JSON-RPC 接口
+> - JavaScript 库把底层 JSON-RPC 请求封装成直观的单行调用，大幅降低开发成本
+> - 库的核心能力：连接节点读数据、钱包与签名、调用智能合约、单位换算等实用函数
+> - Web3.js 已于 2025 年 3 月归档，新项目建议选 Ethers.js 或 Viem
 
-为此，每个以太坊客户端都实现了 [JSON-RPC](/developers/docs/apis/json-rpc/) 规范，因此应用程序可以依赖一组统一的[方法](/developers/docs/apis/json-rpc/#json-rpc-methods)。
+Web 应用要与以太坊区块链交互——读取链上数据、向网络发送交易——就必须连接一个以太坊节点。
 
-如果你想使用 JavaScript 连接以太坊节点，可以使用原生 JavaScript，但生态系统中存在几个便利的库，使这变得容易得多。借助这些库，开发者可以编写直观的单行方法来初始化（在底层）与以太坊交互的 JSON-RPC 请求。
+每个以太坊客户端都实现了 [JSON-RPC](JSON-RPC.md) 规范，因此应用可以依赖一组统一的[方法](JSON-RPC.md#json-rpc-methods)，不必关心背后是哪种客户端实现。
 
-请注意，自[合并](/roadmap/merge/)以来，运行一个节点需要两款相互连接的以太坊软件——执行客户端和共识客户端。请确保你的节点同时包含执行客户端和共识客户端。如果你的节点不在本地计算机上（例如，你的节点运行在 AWS 实例上），请相应地更新教程中的 IP 地址。有关更多信息，请参阅我们关于[运行节点](/developers/docs/nodes-and-clients/run-a-node/)的页面。
+用原生 JavaScript 也能直接发 JSON-RPC 请求，但生态中有不少便利的库，把底层请求封装成直观的单行调用，让这件事轻松得多。
+
+注意：自[合并](https://ethereum.org/zh/roadmap/merge/)之后，运行一个节点需要两款相互配合的软件——执行客户端和共识客户端，请确保两者都在运行。如果节点不在本机（例如跑在 AWS 实例上），记得把教程中的 IP 地址换成实际地址。详见[运行节点](../基础主题/节点和客户端/运行节点.md)页面。
 
 ## 前提条件 {#prerequisites}
 
-除了了解 JavaScript 之外，了解[以太坊技术栈](/developers/docs/ethereum-stack/)和[以太坊客户端](/developers/docs/nodes-and-clients/)也会有所帮助。
+熟悉 JavaScript，并了解[以太坊技术栈](../以太坊技术栈/技术栈简介.md)和[以太坊客户端](../基础主题/节点和客户端/节点和客户端.md)的基本概念。
 
 ## 为什么要使用库？ {#why-use-a-library}
 
-这些库抽象了直接与以太坊节点交互的许多复杂性。它们还提供实用函数（例如，将 ETH 转换为 Gwei），因此作为开发者，你可以花更少的时间处理以太坊客户端的复杂细节，而将更多时间集中在应用程序的独特功能上。
+这些库封装了与节点直接交互的复杂细节，还提供各种实用函数（比如 ETH 与 gwei 之间的换算）。你不必在客户端的细节上花时间，可以专注应用本身的功能。
 
 ## 库的功能 {#library-features}
 
 ### 连接到以太坊节点 {#connect-to-ethereum-nodes}
 
-使用提供者 (provider)，这些库允许你连接到以太坊并读取其数据，无论是通过 JSON-RPC、Infura、Etherscan、Alchemy 还是梅塔马斯克。
+通过提供者（provider），这些库让你连接以太坊并读取链上数据。provider 的后端可以是 JSON-RPC 节点，也可以是 Infura、Etherscan、Alchemy 或 MetaMask 等服务。
 
-> **警告：** Web3.js 已于 2025 年 3 月 4 日归档。[阅读公告](https://blog.chainsafe.io/web3-js-sunset/)。对于新项目，请考虑使用 [Ethers.js](https://ethers.org) 或 [Viem](https://viem.sh) 等替代库。
+> **警告**：Web3.js 已于 2025 年 3 月 4 日归档，[阅读公告](https://blog.chainsafe.io/web3-js-sunset/)。新项目请考虑 [Ethers.js](https://ethers.org) 或 [Viem](https://viem.sh) 等替代库。
 
 **Ethers 示例**
 
 ```js
 // BrowserProvider 包装了一个标准的 Web3 提供者，也就是
-// 梅塔马斯克作为 window.ethereum 注入到每个页面的内容
+// MetaMask 作为 window.ethereum 注入到每个页面的对象
 const provider = new ethers.BrowserProvider(window.ethereum)
 
-// 梅塔马斯克插件还允许对交易进行签名，以
-// 发送以太币并支付费用以改变区块链内的状态。
-// 为此，我们需要账户签名者...
+// MetaMask 插件还允许对交易签名，
+// 用于发送 ETH、支付费用、改变链上状态。
+// 为此需要一个账户签名者（signer）...
 const signer = provider.getSigner()
 ```
 
@@ -64,19 +70,17 @@ var web3 = new Web3(
 // 在 linux 上路径是："/users/myuser/.ethereum/geth.ipc"
 ```
 
-设置完成后，你将能够查询区块链的：
+连接建立后，你就可以查询：
 
 - 区块号
 - Gas 估算
 - 智能合约事件
 - 网络 ID
-- 以及更多……
+- 等等
 
 ### 钱包功能 {#wallet-functionality}
 
-这些库为你提供了创建钱包、管理密钥和签署交易的功能。
-
-以下是 Ethers 的一个示例
+这些库提供创建钱包、管理密钥和签署交易的功能。下面是 Ethers 的示例：
 
 ```js
 // 从助记词创建一个钱包实例...
@@ -146,20 +150,20 @@ wallet.sendTransaction(tx)
 
 [阅读完整文档](https://docs.ethers.io/v5/api/signer/#Wallet)
 
-设置完成后，你将能够：
+设置完成后，你就可以：
 
 - 创建账户
 - 发送交易
 - 签署交易
-- 以及更多……
+- 等等
 
 ### 与智能合约函数交互 {#interact-with-smart-contract-functions}
 
-JavaScript 客户端库允许你的应用程序通过读取已编译合约的应用程序二进制接口 (ABI) 来调用智能合约函数。
+JavaScript 客户端库通过读取合约编译产物中的应用二进制接口（ABI），让应用能够调用智能合约的函数。
 
-ABI 本质上以 JSON 格式解释了合约的函数，并允许你像使用普通的 JavaScript 对象一样使用它。
+ABI 本质上是一份 JSON 格式的「合约说明书」，描述了合约有哪些函数、参数和事件。有了它，你就能像操作普通 JavaScript 对象一样操作合约。
 
-因此，以下 Solidity 合约：
+例如下面这个 Solidity 合约：
 
 ```solidity
 contract Test {
@@ -179,7 +183,7 @@ contract Test {
 }
 ```
 
-将产生以下 JSON：
+会生成这样的 ABI JSON：
 
 ```json
 [{
@@ -210,18 +214,18 @@ contract Test {
 
 这意味着你可以：
 
-- 向智能合约发送交易并执行其方法
-- 调用以估算在 EVM 中执行方法所需的 Gas
+- 向智能合约发送交易、执行它的方法
+- 估算方法在以太坊虚拟机（EVM）中执行所需的 Gas（执行操作所需的燃料费）
 - 部署合约
-- 以及更多……
+- 等等
 
 ### 实用函数 {#utility-functions}
 
-实用函数为你提供了便捷的快捷方式，使在以太坊上进行构建变得更加容易。
+实用函数提供各种便捷操作，让以太坊开发更顺手。
 
-ETH 的值默认以 Wei 为单位。1 ETH = 1,000,000,000,000,000,000 WEI —— 这意味着你要处理很多数字！`web3.utils.toWei` 会为你将以太币转换为 Wei。
+最典型的是单位换算：链上金额默认以 wei 为单位，1 ETH = 10^18 wei，直接处理这么大的数字很痛苦。`web3.utils.toWei` 可以帮你把 ETH 换算成 wei，反向换算也有对应函数。
 
-在 Ethers 中，它看起来像这样：
+在 Ethers 中是这样用的：
 
 ```js
 // 获取账户余额（通过地址或 ENS 名称）
@@ -229,7 +233,7 @@ balance = await provider.getBalance("ethers.eth")
 // { BigNumber: "2337132817842795605" }
 
 // 通常你需要为用户格式化输出
-// 他们更喜欢看到以太币的值（而不是 Wei）
+// 他们更喜欢看到以 ETH 计价的值（而不是 wei）
 ethers.utils.formatEther(balance)
 // '2.337132817842795605'
 ```
@@ -239,18 +243,18 @@ ethers.utils.formatEther(balance)
 
 ## 可用库 {#available-libraries}
 
-**Web3.js -** **_以太坊 JavaScript API。_**
+**Web3.js** — _以太坊 JavaScript API。_（已归档，见上方警告）
 
 - [文档](https://docs.web3js.org)
 - [GitHub](https://github.com/ethereum/web3.js)
 
-**Ethers.js -** **_使用 JavaScript 和 TypeScript 编写的完整以太坊钱包实现和实用工具。_**
+**Ethers.js** — _用 JavaScript 和 TypeScript 编写的完整以太坊钱包实现和实用工具。_
 
 - [Ethers.js 首页](https://ethers.org/)
 - [文档](https://docs.ethers.io)
 - [GitHub](https://github.com/ethers-io/ethers.js)
 
-**The Graph -** **_用于索引以太坊和 IPFS 数据并使用 GraphQL 进行查询的协议。_**
+**The Graph** — _索引以太坊和 IPFS 数据、并支持用 GraphQL 查询的协议。_
 
 - [The Graph](https://thegraph.com)
 - [Graph 浏览器](https://thegraph.com/explorer)
@@ -258,52 +262,53 @@ ethers.utils.formatEther(balance)
 - [GitHub](https://github.com/graphprotocol)
 - [Discord](https://thegraph.com/discord)
 
-**Alchemy SDK -** **_具有增强 API 的 Ethers.js 包装器。_**
+**Alchemy SDK** — _Ethers.js 的封装，附带增强 API。_
 
 - [文档](https://www.alchemy.com/docs)
 - [GitHub](https://github.com/alchemyplatform/alchemy-sdk-js)
 
-**Viem -** **_以太坊的 TypeScript 接口。_**
+**Viem** — _以太坊的 TypeScript 接口。_
 
 - [文档](https://viem.sh)
 - [GitHub](https://github.com/wagmi-dev/viem)
 
-**Wagmi -** **_基于 Viem 构建的以太坊 React Hooks 库。_**
+**Wagmi** — _基于 Viem 构建的以太坊 React Hooks 库。_
 
 - [文档](https://wagmi.sh)
 - [GitHub](https://github.com/wevm/wagmi)
 
-**RainbowKit -** **_基于 Wagmi 和 Viem 构建的 React 库，用于为去中心化应用 (dapp) 添加钱包连接功能。_**
+**RainbowKit** — _基于 Wagmi 和 Viem 构建的 React 库，为去中心化应用（dapp）提供钱包连接功能。_
 
 - [文档](https://www.rainbowkit.com)
 - [GitHub](https://github.com/rainbow-me/rainbowkit)
 
-**Codex -** **_跨数十条链的实时、丰富的区块链数据 API。_**
+**Codex** — _覆盖数十条链的实时区块链数据 API。_
 
 - [文档](https://docs.codex.io)
 - [浏览器](https://docs.codex.io/explore)
 - [GitHub](https://github.com/Codex-Data)
 - [Discord](https://discord.com/invite/mFpUhT3vAq)
 
-**Drift -** **_内置缓存、Hooks 和测试模拟的 TypeScript 元库。_**
+**Drift** — _内置缓存、Hooks 和测试模拟的 TypeScript 元库。_
 
 - [文档](https://ryangoree.github.io/drift/)
 - [GitHub](https://github.com/ryangoree/drift/)
+
 ## 延伸阅读 {#further-reading}
 
-_知道对你有帮助的社区资源吗？编辑本页面并添加它！_
+_知道对你有帮助的社区资源？欢迎编辑本页补充！_
 
 ## 相关主题 {#related-topics}
 
-- [节点和客户端](/developers/docs/nodes-and-clients/)
-- [开发框架](/developers/docs/frameworks/)
+- [节点和客户端](../基础主题/节点和客户端/节点和客户端.md)
+- [开发框架](../以太坊技术栈/开发框架.md)
 
 ## 相关教程 {#related-tutorials}
 
-- [设置 Web3.js 以在 JavaScript 中使用以太坊区块链](/developers/tutorials/set-up-web3js-to-use-ethereum-in-javascript/) _——在项目中设置 Web3.js 的说明。_
-- [从 JavaScript 调用智能合约](/developers/tutorials/calling-a-smart-contract-from-javascript/) _——使用 DAI 代币，了解如何使用 JavaScript 调用合约函数。_
-- [使用 Web3 和 Alchemy 发送交易](/developers/tutorials/sending-transactions-using-web3-and-alchemy/) _——从后端发送交易的分步演练。_
+- [设置 Web3.js 以在 JavaScript 中使用以太坊区块链](https://ethereum.org/zh/developers/tutorials/set-up-web3js-to-use-ethereum-in-javascript/) _——在项目中设置 Web3.js 的步骤。_
+- [从 JavaScript 调用智能合约](https://ethereum.org/zh/developers/tutorials/calling-a-smart-contract-from-javascript/) _——以 DAI 代币为例，学习用 JavaScript 调用合约函数。_
+- [使用 Web3 和 Alchemy 发送交易](https://ethereum.org/zh/developers/tutorials/sending-transactions-using-web3-and-alchemy/) _——从后端发送交易的分步演练。_
 
 ## 教程：以太坊上的 JavaScript API 和 WebSocket {#tutorials}
 
-- [使用 WebSocket](/developers/tutorials/using-websockets/) _——如何将 WebSocket 与 Alchemy 结合使用以订阅以太坊事件并发出实时 JSON-RPC 请求。_
+- [使用 WebSocket](https://ethereum.org/zh/developers/tutorials/using-websockets/) _——如何将 WebSocket 与 Alchemy 结合使用，订阅以太坊事件并发起实时 JSON-RPC 请求。_

@@ -4,33 +4,32 @@ description: "深入了解 Ethash 算法。"
 lang: zh
 ---
 
-<Alert variant="update">
-<AlertEmoji text=":wave:"/>
-<AlertContent>
-<AlertDescription>
-   Ethash 曾是以太坊的工作量证明 (PoW) 挖矿算法。工作量证明现已**完全关闭**，以太坊现在使用[权益证明 (PoS)](/developers/docs/consensus-mechanisms/pos/)来保障安全。了解更多关于[合并](/roadmap/merge/)、[权益证明](/developers/docs/consensus-mechanisms/pos/)和[质押](/staking/)的信息。本页面仅供历史参考！  
-</AlertDescription>
-</AlertContent>
-</Alert>
+> **本文要点**
+> - Ethash 是以太坊 PoW 时期的挖矿算法，由 Dagger-Hashimoto 演化而来，特点是内存困难
+> - 核心是一个几 GB 大小的 DAG 数据集，每 30000 个区块（约 5.2 天）更新一次
+> - 矿工存储完整数据集、随机读取切片做哈希；轻客户端只存 16 MB 缓存就能验证
+> - 本文是算法规范：包含完整的 Python 伪代码、参数定义，以及约 2048 个时段的数据大小表
 
-Ethash 是 [Dagger-Hashimoto](/developers/docs/consensus-mechanisms/pow/mining/mining-algorithms/dagger-hashimoto) 算法的修改版本。Ethash 工作量证明是[内存困难 (memory hard)](https://wikipedia.org/wiki/Memory-hard_function)的，这曾被认为能使该算法抗 ASIC。最终还是开发出了 Ethash ASIC，但在工作量证明关闭之前，GPU 挖矿仍然是一个可行的选择。Ethash 仍被用于在其他非以太坊工作量证明网络上挖掘其他代币。
+> **注意**：Ethash 曾是以太坊的工作量证明（PoW）挖矿算法。工作量证明现已**完全关闭**，以太坊改用[权益证明（PoS）](../../../权益证明%20(PoS)/权益证明%20(PoS).md)保障安全。了解[合并](https://ethereum.org/zh/roadmap/merge/)、[权益证明](../../../权益证明%20(PoS)/权益证明%20(PoS).md)和[质押](https://ethereum.org/zh/staking/)。本页面仅供历史参考！
+
+Ethash 是 [Dagger-Hashimoto](Dagger-Hashimoto.md) 算法的修改版。它的工作量证明是[内存困难（memory hard）](https://wikipedia.org/wiki/Memory-hard_function)的——计算过程大量依赖内存访问，这曾被认为能让算法抗 ASIC。后来确实出现了 Ethash 专用 ASIC，但直到工作量证明关闭，GPU 挖矿仍是可行的选择。如今 Ethash 仍被其他非以太坊的 PoW 网络用来挖掘别的代币。
 
 ## Ethash 是如何工作的？ {#how-does-ethash-work}
 
-内存困难是通过一种工作量证明算法实现的，该算法要求根据随机数和区块头选择固定资源的子集。这种资源（大小为几 GB）被称为 DAG。DAG 每 30000 个区块更改一次，这个大约 125 小时的窗口期被称为一个时段（约 5.2 天），并且生成 DAG 需要一段时间。由于 DAG 仅取决于区块高度，因此可以预先生成，但如果没有预先生成，客户端需要等到此过程结束才能生成区块。如果客户端不提前预生成并缓存 DAG，网络在每次时段转换时可能会经历大规模的区块延迟。请注意，验证工作量证明不需要生成 DAG，这实际上允许在低 CPU 和小内存的情况下进行验证。
+内存困难是这样实现的：算法要求根据 nonce 和区块头，从一个固定大小的资源中选取子集参与计算。这个资源有几 GB 大小，称为 DAG。DAG 每 30000 个区块更换一次，这个约 125 小时（约 5.2 天）的窗口称为一个时段（epoch）。生成 DAG 需要一段时间；由于它只取决于区块高度，可以提前生成。如果不提前生成，客户端就得等生成完毕才能出块；若所有客户端都不预生成、不缓存 DAG，每次时段切换时网络都可能出现大面积的出块延迟。注意，验证工作量证明并不需要生成 DAG，因此验证可以在低 CPU、小内存的条件下完成。
 
-该算法的一般流程如下：
+算法的总体流程如下：
 
-1. 存在一个**种子 (seed)**，可以通过扫描到该点为止的区块头为每个区块计算得出。
-2. 根据种子，可以计算出一个 **16 MB 的伪随机缓存**。轻客户端存储该缓存。
-3. 根据缓存，我们可以生成一个 **1 GB 的数据集**，其特性是数据集中的每个项目仅依赖于缓存中的少量项目。全节点客户端和矿工存储该数据集。数据集随时间线性增长。
-4. 挖矿涉及抓取数据集的随机切片并将它们一起进行哈希处理。验证可以在低内存下完成，方法是使用缓存重新生成所需的特定数据集片段，因此你只需要存储缓存。
+1. 存在一个**种子（seed）**：扫描到当前区块为止的所有区块头，即可为每个区块算出对应的种子。
+2. 由种子可以算出一个 **16 MB 的伪随机缓存**，轻客户端只存这个缓存。
+3. 由缓存可以生成一个 **1 GB 的数据集**，特点是数据集中的每一项只依赖缓存中的少数几项。全节点客户端和矿工存储完整数据集。数据集随时间线性增长。
+4. 挖矿就是抓取数据集的随机切片，把它们放在一起哈希。验证则可以用缓存按需重算出所需的数据集片段，在低内存下完成——所以只需存储缓存。
 
-大型数据集每 30000 个区块更新一次，因此矿工的绝大部分工作将是读取数据集，而不是对其进行更改。
+大型数据集每 30000 个区块才更新一次，因此矿工绝大部分的工作是读取数据集，而不是生成或修改它。
 
 ## 定义 {#definitions}
 
-我们采用以下定义：
+采用如下定义：
 
 ```
 WORD_BYTES = 4                    # 字的字节数
@@ -49,13 +48,13 @@ ACCESSES = 64                     # hashimoto 循环中的访问次数
 
 ### “SHA3”的使用 {#sha3}
 
-以太坊的开发与 SHA3 标准的开发同时进行，而标准制定过程在最终确定的哈希算法的填充方面做出了较晚的更改，因此以太坊的“sha3_256”和“sha3_512”哈希不是标准的 sha3 哈希，而是在其他上下文中通常被称为“Keccak-256”和“Keccak-512”的变体。请参阅讨论，例如[这里](https://eips.ethereum.org/EIPS/eip-1803)、[这里](https://ethereum.stackexchange.com/questions/550/which-cryptographic-hash-function-does-ethereum-use)或[这里](https://bitcoin.stackexchange.com/questions/42055/what-is-the-approach-to-calculate-an-ethereum-address-from-a-256-bit-private-key/42057#42057)。
+以太坊的开发与 SHA3 标准的制定同时进行。标准在临近定稿时修改了哈希算法的填充方式，因此以太坊的「sha3_256」和「sha3_512」并不是标准的 SHA3 哈希，而是其他场合通常称为「Keccak-256」和「Keccak-512」的变体。相关讨论见[这里](https://eips.ethereum.org/EIPS/eip-1803)、[这里](https://ethereum.stackexchange.com/questions/550/which-cryptographic-hash-function-does-ethereum-use)或[这里](https://bitcoin.stackexchange.com/questions/42055/what-is-the-approach-to-calculate-an-ethereum-address-from-a-256-bit-private-key/42057#42057)。
 
-请记住这一点，因为在下面算法的描述中提到了“sha3”哈希。
+下文算法描述中提到的「sha3」哈希，都要按这一点来理解。
 
 ## 参数 {#parameters}
 
-Ethash 缓存和数据集的参数取决于区块号。缓存大小和数据集大小都呈线性增长；然而，我们总是取低于线性增长阈值的最大素数，以降低偶然规律性导致循环行为的风险。
+Ethash 缓存和数据集的大小取决于区块号，两者都随区块号线性增长。不过，实际取值总是低于线性增长阈值的最大素数，以降低数据出现偶然规律、引发循环行为的风险。
 
 ```python
 def get_cache_size(block_number):
@@ -73,11 +72,11 @@ def get_full_size(block_number):
     return sz
 ```
 
-附录中提供了数据集和缓存大小值的表格。
+各时段的数据集和缓存大小数值表见附录。
 
 ## 缓存生成 {#cache-generation}
 
-现在，我们指定用于生成缓存的函数：
+生成缓存的函数定义如下：
 
 ```python
 def mkcache(cache_size, seed):
@@ -97,11 +96,11 @@ def mkcache(cache_size, seed):
     return o
 ```
 
-缓存生成过程包括首先按顺序填满 32 MB 内存，然后执行两次 Sergio Demian Lerner 在 [_Strict Memory Hard Hashing Functions_ (2014)](http://www.hashcash.org/papers/memohash.pdf) 中提出的 _RandMemoHash_ 算法。输出是一组 524288 个 64 字节的值。
+缓存生成分两步：先按顺序填满 32 MB 内存，再执行两轮 Sergio Demian Lerner 在 [_Strict Memory Hard Hashing Functions_ (2014)](http://www.hashcash.org/papers/memohash.pdf) 中提出的 _RandMemoHash_ 算法。输出是 524288 个 64 字节的值。
 
 ## 数据聚合函数 {#date-aggregation-function}
 
-在某些情况下，我们使用受 [FNV 哈希](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)启发的算法作为异或 (XOR) 的非结合替代方案。请注意，我们将素数与完整的 32 位输入相乘，这与 FNV-1 规范依次将素数与一个字节（八位字节）相乘的做法不同。
+某些地方需要一个不满足结合律的混合操作来替代异或（XOR），我们采用了受 [FNV 哈希](https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)启发的算法。注意：这里是把素数与完整的 32 位输入相乘，而 FNV-1 规范是逐字节（八位）依次相乘，两者不同。
 
 ```python
 FNV_PRIME = 0x01000193
@@ -110,11 +109,11 @@ def fnv(v1, v2):
     return ((v1 * FNV_PRIME) ^ v2) % 2**32
 ```
 
-请注意，即使黄皮书将 fnv 指定为 v1\*(FNV_PRIME ^ v2)，所有当前的实现都一致使用上述定义。
+注意：虽然黄皮书把 fnv 写成 v1\*(FNV_PRIME ^ v2)，但所有现有实现都一致采用上面的定义。
 
 ## 完整数据集计算 {#full-dataset-calculation}
 
-完整的 1 GB 数据集中的每个 64 字节项的计算方式如下：
+完整的 1 GB 数据集中，每个 64 字节项按如下方式计算：
 
 ```python
 def calc_dataset_item(cache, i):
@@ -131,7 +130,7 @@ def calc_dataset_item(cache, i):
     return sha3_512(mix)
 ```
 
-本质上，我们结合来自 256 个伪随机选择的缓存节点的数据，并对其进行哈希处理以计算数据集节点。然后通过以下方式生成整个数据集：
+本质上，就是取 256 个伪随机选中的缓存节点，把它们的数据混合后哈希，得到一个数据集节点。整个数据集由此生成：
 
 ```python
 def calc_dataset(full_size, cache):
@@ -140,7 +139,7 @@ def calc_dataset(full_size, cache):
 
 ## 主循环 {#main-loop}
 
-现在，我们指定类似“hashimoto”的主循环，我们在其中聚合来自完整数据集的数据，以便为特定的区块头和随机数生成最终值。在下面的代码中，`header` 表示_截断的_区块头的 RLP 表示形式的 SHA3-256 _哈希_，即不包括 **mixHash** 和 **nonce** 字段的区块头。`nonce` 是大端序的 64 位无符号整数的八个字节。因此 `nonce[::-1]` 是该值的八字节小端序表示形式：
+下面是类似「hashimoto」的主循环：它聚合来自完整数据集的数据，为给定的区块头和 nonce 算出最终值。代码中的 `header` 是_截断_区块头的 RLP 编码的 SHA3-256 _哈希_——所谓截断，就是去掉 **mixHash** 和 **nonce** 字段后的区块头。`nonce` 是大端序 64 位无符号整数的八个字节，因此 `nonce[::-1]` 就是该值的八字节小端序表示：
 
 ```python
 def hashimoto(header, nonce, full_size, dataset_lookup):
@@ -176,9 +175,9 @@ def hashimoto_full(full_size, dataset, header, nonce):
     return hashimoto(header, nonce, full_size, lambda x: dataset[x])
 ```
 
-本质上，我们维护一个 128 字节宽的“混合 (mix)”，并重复按顺序从完整数据集中获取 128 字节，然后使用 `fnv` 函数将其与混合结合。使用 128 字节的顺序访问，以便算法的每一轮始终从 RAM 中获取一个完整的页面，从而最大限度地减少转换后备缓冲区 (TLB) 未命中，而 ASIC 在理论上能够避免这种情况。
+本质上，算法维护一个 128 字节宽的「混合（mix）」，反复按顺序从完整数据集取出 128 字节，用 `fnv` 函数混入其中。之所以按 128 字节顺序访问，是为了让每一轮都从 RAM 读取一个完整页面，尽量减少转换后备缓冲区（TLB，缓存地址映射的硬件）未命中——而 ASIC 理论上可以不受这种限制。
 
-如果该算法的输出低于所需目标，则随机数有效。请注意，最后额外应用 `sha3_256` 确保存在一个中间随机数，可以提供该随机数来证明至少完成了一小部分工作；这种快速的外部工作量证明 (PoW) 验证可用于防范 DDoS 攻击。它还用于提供统计保证，确保结果是一个无偏的 256 位数字。
+如果算法输出低于目标值，这个 nonce 就有效。注意最后额外做了一次 `sha3_256`：这保证存在一个中间值，出示它就能证明至少完成了一小部分工作。这种快速的外层工作量证明（PoW）验证可用来防范 DDoS 攻击，同时也提供统计上的保证，确保结果是无偏的 256 位数字。
 
 ## 挖矿 {#mining}
 
@@ -197,7 +196,7 @@ def mine(full_size, dataset, header, difficulty):
 
 ## 定义种子哈希 {#seed-hash}
 
-为了计算用于在给定区块之上进行挖矿的种子哈希，我们使用以下算法：
+要在给定区块之上挖矿，先用下面的算法算出种子哈希：
 
 ```python
  def get_seedhash(block):
@@ -207,15 +206,15 @@ def mine(full_size, dataset, header, difficulty):
      return s
 ```
 
-请注意，为了顺利进行挖矿和验证，我们建议在单独的线程中预先计算未来的种子哈希和数据集。
+注意：为了让挖矿和验证顺畅进行，建议在单独的线程中预先计算未来的种子哈希和数据集。
 
 ## 延伸阅读 {#further-reading}
 
-_知道对您有帮助的社区资源吗？编辑本页面并添加它！_
+_知道对你有帮助的社区资源吗？编辑本页面并添加它！_
 
 ## 附录 {#appendix}
 
-如果您有兴趣将上述 Python 规范作为代码运行，则应在前面添加以下代码。
+如果想把上面的 Python 规范真正跑起来，需要在前面加上这段代码：
 
 ```python
 import sha3, copy
@@ -267,7 +266,7 @@ def isprime(x):
 
 ### 数据大小 {#data-sizes}
 
-以下查找表提供了大约 2048 个时段的数据大小和缓存大小的表格数据。
+下面的查找表列出了约 2048 个时段的数据集大小和缓存大小。
 
 ```python
 def get_datasize(block_number):

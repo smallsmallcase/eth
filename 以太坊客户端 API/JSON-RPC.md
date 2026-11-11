@@ -4,39 +4,45 @@ description: "适用于以太坊客户端的无状态、轻量级远程过程调
 lang: zh
 ---
 
-为了使软件应用程序能够与[以太坊](/)区块链进行交互（无论是读取区块链数据还是向网络发送交易），它必须连接到一个以太坊节点。
+> **本文要点**
+> - JSON-RPC 是以太坊执行客户端的统一 API：所有客户端都实现同一套方法，应用无需关心底层实现
+> - 它是无状态、轻量级的远程过程调用协议，用 JSON 传数据，可走 HTTP、WebSocket 或 IPC
+> - 核心方法分三类：Gossip（链头动态）、状态（余额/存储/Gas 估算）、历史（区块与交易查询）
+> - 本文是方法参考手册：每个方法附参数、返回值和 curl 示例，末尾有完整的部署合约演练
 
-为此，每个[以太坊客户端](/developers/docs/nodes-and-clients/#execution-clients)都实现了 [JSON-RPC 规范](https://github.com/ethereum/execution-apis)，因此无论具体的节点或客户端实现如何，应用程序都可以依赖一组统一的方法。
+应用要与[以太坊](https://ethereum.org/zh/)区块链交互——读取链上数据或向网络发送交易——就必须连接一个以太坊节点。
 
-[JSON-RPC](https://www.jsonrpc.org/specification) 是一种无状态、轻量级的远程过程调用 (RPC) 协议。它定义了多种数据结构及其处理规则。它与传输方式无关，因为这些概念可以在同一进程内、通过套接字、通过 HTTP 或在许多不同的消息传递环境中使用。它使用 JSON (RFC 4627) 作为数据格式。
+每个[以太坊客户端](../基础主题/节点和客户端/节点和客户端.md#execution-clients)都实现了 [JSON-RPC 规范](https://github.com/ethereum/execution-apis)，因此无论节点跑的是哪种客户端，应用都可以依赖同一套方法。
+
+[JSON-RPC](https://www.jsonrpc.org/specification) 是一种无状态、轻量级的远程过程调用（RPC）协议，定义了一组数据结构和处理规则。它与传输方式无关：同一进程内、套接字、HTTP 或其他消息传递环境都能用。数据格式为 JSON（RFC 4627）。
 
 ## 客户端实现 {#client-implementations}
 
-在实现 JSON-RPC 规范时，各个以太坊客户端可能会使用不同的编程语言。请参阅各个[客户端文档](/developers/docs/nodes-and-clients/#execution-clients)，了解与特定编程语言相关的更多详细信息。我们建议查看每个客户端的文档，以获取最新的 API 支持信息。
+各以太坊客户端用不同的编程语言实现 JSON-RPC 规范，API 支持情况也略有差异。建议查阅各[客户端文档](../基础主题/节点和客户端/节点和客户端.md#execution-clients)，获取最新的 API 支持信息。
 
 ## 便捷库 {#convenience-libraries}
 
-虽然你可以选择通过 JSON-RPC API 直接与以太坊客户端交互，但对于去中心化应用 (dapp) 开发者来说，通常有更简单的选择。有许多 [JavaScript](/developers/docs/apis/javascript/#available-libraries) 和 [后端 API](/developers/docs/apis/backend/#available-libraries) 库在 JSON-RPC API 之上提供了封装。借助这些库，开发者可以使用他们选择的编程语言编写直观的单行方法，从而（在底层）初始化与以太坊交互的 JSON-RPC 请求。
+你可以直接调用 JSON-RPC API，但对去中心化应用（dapp）开发者来说，通常有更省事的办法：许多 [JavaScript](JavaScript%20API.md#available-libraries) 和[后端 API](后端%20API.md#available-libraries) 库在 JSON-RPC 之上做了封装，用你选择的编程语言写一行直观的调用，底层就会自动发起对应的 JSON-RPC 请求。
 
 ## 共识客户端 API {#consensus-clients}
 
-本页面主要介绍以太坊执行客户端使用的 JSON-RPC API。不过，共识客户端也有一个 RPC API，允许用户查询有关节点的信息，请求信标区块、信标状态以及直接从节点获取其他与共识相关的信息。此 API 的文档位于 [信标 API 网页](https://ethereum.github.io/beacon-APIs/#/)。
+本页介绍的是执行客户端的 JSON-RPC API。共识客户端也有自己的 RPC API，可以查询节点信息、信标区块、信标状态等共识相关数据，文档见[信标 API 网页](https://ethereum.github.io/beacon-APIs/#/)。
 
-节点内的客户端间通信也使用一个内部 API——也就是说，它使共识客户端和执行客户端能够交换数据。这被称为“引擎 API”（Engine API），其规范可在 [GitHub](https://github.com/ethereum/execution-apis/blob/main/src/engine/common.md) 上获取。
+同一节点内，共识客户端和执行客户端之间还通过一个内部 API 交换数据，称为「引擎 API」（Engine API），规范见 [GitHub](https://github.com/ethereum/execution-apis/blob/main/src/engine/common.md)。
 
 ## 执行客户端规范 {#spec}
 
-[在 GitHub 上阅读完整的 JSON-RPC API 规范](https://github.com/ethereum/execution-apis)。此 API 记录在[执行 API 网页](https://ethereum.github.io/execution-apis/)上，并包含一个检查器（Inspector），用于尝试所有可用的方法。
+完整的 JSON-RPC API 规范[在 GitHub 上](https://github.com/ethereum/execution-apis)。[执行 API 网页](https://ethereum.github.io/execution-apis/)提供了规范文档和一个检查器（Inspector），可以直接在线试用所有可用方法。
 
 ## 约定 {#conventions}
 
 ### 十六进制值编码 {#hex-encoding}
 
-通过 JSON 传递两种关键数据类型：未格式化的字节数组和数量。两者都使用十六进制编码传递，但格式要求不同。
+JSON-RPC 传递两类关键数据：未格式化的字节数组和数量（整数）。两者都用十六进制编码，但格式要求不同。
 
 #### 数量 {#quantities-encoding}
 
-在对数量（整数、数字）进行编码时：编码为十六进制，以“0x”为前缀，使用最紧凑的表示形式（一个小例外：零应表示为“0x0”）。
+数量（整数）编码为十六进制，以 `0x` 为前缀，采用最紧凑的表示（唯一例外：零必须写成 `0x0`）。
 
 以下是一些示例：
 
@@ -48,7 +54,7 @@ lang: zh
 
 ### 未格式化数据 {#unformatted-data-encoding}
 
-在对未格式化数据（字节数组、账户地址、哈希、字节码数组）进行编码时：编码为十六进制，以“0x”为前缀，每个字节两个十六进制数字。
+未格式化数据（字节数组、账户地址、哈希、字节码数组）编码为十六进制，以 `0x` 为前缀，每个字节对应两个十六进制数字。
 
 以下是一些示例：
 
@@ -68,26 +74,26 @@ lang: zh
 - [eth_getStorageAt](#eth-getstorageat)
 - [eth_call](#eth-call)
 
-当发出查询以太坊状态的请求时，提供的区块参数决定了区块的高度。
+查询以太坊状态时，区块参数决定以哪个区块高度的状态为准。
 
-区块参数可以使用以下选项：
+区块参数可选以下值：
 
 - `HEX String` - 整数区块号
-- `String "earliest"` 用于最早的区块/创世区块
-- `String "latest"` - 用于最新提议的区块
-- `String "safe"` - 用于最新安全头部区块
-- `String "finalized"` - 用于最新已最终确定的区块
-- `String "pending"` - 用于待处理状态/交易
+- `String "earliest"` - 最早的区块（创世区块）
+- `String "latest"` - 最新提议的区块
+- `String "safe"` - 最新的安全头部区块
+- `String "finalized"` - 最新已最终确定的区块
+- `String "pending"` - 待处理状态/交易
 
 ## 示例 {#examples}
 
-在本页中，我们提供了如何使用命令行工具 [curl](https://curl.se) 来使用各个 JSON_RPC API 端点的示例。这些各个端点的示例可以在下方的 [Curl 示例](#curl-examples) 部分找到。在页面的更下方，我们还提供了一个[端到端示例](#usage-example)，演示如何使用 Geth 节点、JSON_RPC API 和 curl 来编译和部署智能合约。
+本页用命令行工具 [curl](https://curl.se) 演示各个 JSON-RPC API 端点的用法，见下方 [Curl 示例](#curl-examples)。页面末尾还有一个[端到端示例](#usage-example)，演示如何用 Geth 节点、JSON-RPC API 和 curl 编译并部署智能合约。
 
 ## Curl 示例 {#curl-examples}
 
-下面提供了通过向以太坊节点发出 [curl](https://curl.se) 请求来使用 JSON_RPC API 的示例。每个示例都包含对特定端点、其参数、返回类型的描述，以及如何使用它的实际示例。
+下面的示例通过 [curl](https://curl.se) 向以太坊节点发请求，每个端点都附有参数、返回类型说明和实际用法。
 
-curl 请求可能会返回与内容类型相关的错误消息。这是因为 `--data` 选项将内容类型设置为 `application/x-www-form-urlencoded`。如果你的节点确实对此报错，请通过在调用开头放置 `-H "Content-Type: application/json"` 来手动设置标头。这些示例也不包含 URL/IP 和端口组合，它必须是提供给 curl 的最后一个参数（例如 `127.0.0.1:8545`）。包含这些附加数据的完整 curl 请求采用以下形式：
+两点提醒：`--data` 选项会把内容类型设为 `application/x-www-form-urlencoded`，有些节点会因此报错，遇到时在命令开头加上 `-H "Content-Type: application/json"` 手动设置请求头即可；另外，示例中省略了 URL/IP 和端口，它必须作为 curl 的最后一个参数（例如 `127.0.0.1:8545`）。完整的请求形如：
 
 ```shell
 curl -H "Content-Type: application/json" -X POST --data '{"jsonrpc":"2.0","method":"web3_clientVersion","params":[],"id":67}' 127.0.0.1:8545
@@ -95,18 +101,18 @@ curl -H "Content-Type: application/json" -X POST --data '{"jsonrpc":"2.0","metho
 
 ## Gossip、状态与历史 {#gossip-state-history}
 
-少数核心 JSON-RPC 方法需要来自以太坊网络的数据，它们可以清晰地分为三个主要类别：_Gossip、状态和历史_。使用这些部分中的链接跳转到每个方法，或者使用目录浏览整个方法列表。
+少数核心 JSON-RPC 方法需要访问以太坊网络的数据，可以分为三类：_Gossip（消息传播）、状态和历史_。点击下面的链接跳转到对应方法，或用目录浏览完整方法列表。
 
 ### Gossip 方法 {#gossip-methods}
 
-> 这些方法跟踪链的头部。这就是交易在网络中传播、进入区块以及客户端发现新区块的方式。
+> 这类方法跟踪链头：交易如何在网络中传播、进入区块，客户端如何发现新区块。
 
 - [eth_blockNumber](#eth-blocknumber)
 - [eth_sendRawTransaction](#eth-sendrawtransaction)
 
 ### 状态方法 {#state-methods}
 
-> 报告所有已存储数据当前状态的方法。“状态”就像一块巨大的共享内存（RAM），包括账户余额、合约数据和 Gas 估算。
+> 这类方法报告所有已存储数据的当前状态。「状态」就像一块巨大的共享内存（RAM）：账户余额、合约数据、Gas 估算都在其中。
 
 - [eth_getBalance](#eth-getbalance)
 - [eth_getStorageAt](#eth-getstorageat)
@@ -117,7 +123,7 @@ curl -H "Content-Type: application/json" -X POST --data '{"jsonrpc":"2.0","metho
 
 ### 历史方法 {#history-methods}
 
-> 获取追溯到创世区块的每个区块的历史记录。这就像一个巨大的仅追加文件，包括所有区块头、区块体、叔块和交易收据。
+> 这类方法获取一路追溯到创世区块的历史记录，就像一个巨大的只追加文件：所有区块头、区块体、叔块和交易收据。
 
 - [eth_getBlockTransactionCountByHash](#eth-getblocktransactioncountbyhash)
 - [eth_getBlockTransactionCountByNumber](#eth-getblocktransactioncountbynumber)
@@ -134,7 +140,7 @@ curl -H "Content-Type: application/json" -X POST --data '{"jsonrpc":"2.0","metho
 
 ## JSON-RPC API 演练场 {#json-rpc-api-playground}
 
-你可以使用[演练场工具](https://ethereum-json-rpc.com)来发现和尝试 API 方法。它还会向你展示各个节点提供商支持哪些方法和网络。
+用[演练场工具](https://ethereum-json-rpc.com)可以直接发现和试用 API 方法，还能查看各节点提供商支持哪些方法和网络。
 
 ## JSON-RPC API 方法 {#json-rpc-methods}
 
@@ -302,9 +308,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_protocolVersion","params":[]
 
 返回一个包含同步状态数据的对象，或者返回 `false`。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_syncing">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_syncing)
 
 **参数**
 
@@ -312,15 +316,15 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_protocolVersion","params":[]
 
 **返回**
 
-确切的返回数据因客户端实现而异。当节点未同步时，所有客户端都会返回 `False`，并且所有客户端都会返回以下字段。
+具体返回数据因客户端实现而异。节点不在同步中（已同步完成）时，所有客户端都返回 `false`；同步进行中时，所有客户端都会返回以下字段：
 
-`Object|Boolean`，一个包含同步状态数据的对象，或者在未同步时返回 `FALSE`：
+`Object|Boolean` - 包含同步状态数据的对象；不在同步中时返回 `false`：
 
 - `startingBlock`: `QUANTITY` - 开始导入的区块（只有在同步到达其头部后才会重置）
 - `currentBlock`: `QUANTITY` - 当前区块，与 eth_blockNumber 相同
 - `highestBlock`: `QUANTITY` - 估计的最高区块
 
-但是，各个客户端也可能提供额外的数据。例如，Geth 返回以下内容：
+各客户端还可能返回额外字段。例如 Geth 返回：
 
 ```json
 {
@@ -345,7 +349,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_protocolVersion","params":[]
 }
 ```
 
-而贝苏 (Besu) 返回：
+Besu 返回：
 
 ```json
 {
@@ -361,7 +365,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_protocolVersion","params":[]
 }
 ```
 
-有关更多详细信息，请参阅特定客户端的文档。
+更多细节见各客户端的文档。
 
 **示例**
 
@@ -390,11 +394,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_syncing","params":[],"id":1}
 
 返回客户端的 Coinbase 地址。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_coinbase">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_coinbase)
 
-> <strong>注意：</strong>此方法自 **v1.14.0** 起已被弃用，且不再受支持。尝试使用此方法将导致“Method not supported”错误。
+> **注意**：此方法自 **v1.14.0** 起弃用，不再受支持，调用会返回 “Method not supported” 错误。
 
 **参数**
 
@@ -419,11 +421,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_coinbase","params":[],"id":6
 
 ### eth_chainId {#eth-chainid}
 
-返回用于签名防重放交易的链 ID。
+返回当前链 ID。交易签名时带上链 ID，可以防止签名被拿到其他链上重放。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_chainId">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_chainId)
 
 **参数**
 
@@ -448,11 +448,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":67
 
 ### eth_mining {#eth-mining}
 
-如果客户端正在积极挖掘新区块，则返回 `true`。这只能在工作量证明 (PoW) 网络中返回 `true`，并且自[合并](/roadmap/merge/)以来，在某些客户端中可能不可用。
+客户端正在挖新区块时返回 `true`。只有工作量证明（PoW）网络才可能返回 `true`；自[合并](https://ethereum.org/zh/roadmap/merge/)后，部分客户端已不再提供此方法。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_mining">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_mining)
 
 **参数**
 
@@ -477,11 +475,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_mining","params":[],"id":71}
 
 ### eth_hashrate {#eth-hashrate}
 
-返回节点挖矿时每秒的哈希次数。这只能为工作量证明网络返回 `true`，并且自[合并](/roadmap/merge/)以来，在某些客户端中可能不可用。
+返回节点挖矿时每秒的哈希运算次数。此方法只对工作证明网络有意义；自[合并](https://ethereum.org/zh/roadmap/merge/)后，部分客户端已不再提供。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_hashrate">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_hashrate)
 
 **参数**
 
@@ -506,11 +502,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_hashrate","params":[],"id":7
 
 ### eth_gasPrice {#eth-gasprice}
 
-返回当前每单位 Gas 价格的估算值（单位为 Wei）。例如，贝苏客户端默认检查最近的 100 个区块并返回 Gas 单价的中位数。
+返回当前每单位 Gas 价格的估算值（单位 wei）。例如 Besu 默认检查最近 100 个区块，返回 Gas 单价的中位数。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_gasPrice">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_gasPrice)
 
 **参数**
 
@@ -537,9 +531,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_gasPrice","params":[],"id":7
 
 返回客户端拥有的地址列表。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_accounts">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_accounts)
 
 **参数**
 
@@ -566,9 +558,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_accounts","params":[],"id":1
 
 返回最新区块的编号。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_blockNumber">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_blockNumber)
 
 **参数**
 
@@ -595,14 +585,12 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id
 
 返回给定地址的账户余额。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getBalance">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getBalance)
 
 **参数**
 
 1. `DATA`，20 字节 - 要检查余额的地址。
-2. `QUANTITY|TAG` - 整数区块号，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](/developers/docs/apis/json-rpc/#block-parameter)
+2. `QUANTITY|TAG` - 整数区块号，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](JSON-RPC.md#block-parameter)
 
 ```js
 params: ["0x407d73d8a49eeb85d32cf465507dd71d507100c1", "latest"]
@@ -629,22 +617,21 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getBalance","params":["0x407
 
 返回给定地址的存储位置的值。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getStorageAt">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getStorageAt)
 
 **参数**
 
 1. `DATA`，20 字节 - 存储的地址。
 2. `QUANTITY` - 存储位置的整数。
-3. `QUANTITY|TAG` - 整数区块号，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"`、`"finalized"`，请参阅[区块参数](/developers/docs/apis/json-rpc/#block-parameter)
+3. `QUANTITY|TAG` - 整数区块号，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"`、`"finalized"`，请参阅[区块参数](JSON-RPC.md#block-parameter)
 
 **返回**
 
 `DATA` - 该存储位置的值。
 
 **示例**
-计算正确的位置取决于要检索的存储。考虑由地址 `0x391694e7e0b0cce554cb130d723a9d27458f9298` 部署在 `0x295a70b2de5e3953354a6a8344e616ed314d7251` 的以下合约。
+
+存储位置的计算方式取决于要读取的数据。以下合约由地址 `0x391694e7e0b0cce554cb130d723a9d27458f9298` 部署，合约地址为 `0x295a70b2de5e3953354a6a8344e616ed314d7251`：
 
 ```
 contract Storage {
@@ -657,20 +644,20 @@ contract Storage {
 }
 ```
 
-检索 pos0 的值非常简单：
+读取 pos0 的值很简单：
 
 ```js
 curl -X POST --data '{"jsonrpc":"2.0", "method": "eth_getStorageAt", "params": ["0x295a70b2de5e3953354a6a8344e616ed314d7251", "0x0", "latest"], "id": 1}' localhost:8545
 {"jsonrpc":"2.0","id":1,"result":"0x00000000000000000000000000000000000000000000000000000000000004d2"}
 ```
 
-检索映射中的元素则比较困难。映射中元素的位置计算方式如下：
+读取映射（mapping）中的元素就复杂一些。元素位置的计算方式是：
 
 ```js
 keccak(LeftPad32(key, 0), LeftPad32(map position, 0))
 ```
 
-这意味着要检索 pos1["0x391694e7e0b0cce554cb130d723a9d27458f9298"] 上的存储，我们需要通过以下方式计算位置：
+所以要读取 pos1["0x391694e7e0b0cce554cb130d723a9d27458f9298"]，需要这样计算位置：
 
 ```js
 keccak(
@@ -681,7 +668,7 @@ keccak(
 )
 ```
 
-可以使用 Web3 库自带的 Geth 控制台进行计算：
+可以用 Geth 控制台自带的 Web3 库来计算：
 
 ```js
 > var key = "000000000000000000000000391694e7e0b0cce554cb130d723a9d27458f9298" + "0000000000000000000000000000000000000000000000000000000000000001"
@@ -690,7 +677,7 @@ undefined
 "0x6661e9d6d8b923d5bbaab1b96e1dd51ff6ea2a93520fdc9eb75d059238b8c5e9"
 ```
 
-现在来获取存储：
+然后读取存储值：
 
 ```js
 curl -X POST --data '{"jsonrpc":"2.0", "method": "eth_getStorageAt", "params": ["0x295a70b2de5e3953354a6a8344e616ed314d7251", "0x6661e9d6d8b923d5bbaab1b96e1dd51ff6ea2a93520fdc9eb75d059238b8c5e9", "latest"], "id": 1}' localhost:8545
@@ -701,14 +688,12 @@ curl -X POST --data '{"jsonrpc":"2.0", "method": "eth_getStorageAt", "params": [
 
 返回从某个地址_发出_的交易数量。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getTransactionCount">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getTransactionCount)
 
 **参数**
 
 1. `DATA`，20 字节 - 地址。
-2. `QUANTITY|TAG` - 整数区块号，或字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](/developers/docs/apis/json-rpc/#block-parameter)
+2. `QUANTITY|TAG` - 整数区块号，或字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](JSON-RPC.md#block-parameter)
 
 ```js
 params: [
@@ -738,9 +723,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getTransactionCount","params
 
 返回与给定区块哈希匹配的区块中的交易数量。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getBlockTransactionCountByHash">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getBlockTransactionCountByHash)
 
 **参数**
 
@@ -771,13 +754,11 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getBlockTransactionCountByHa
 
 返回与给定区块编号匹配的区块中的交易数量。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getBlockTransactionCountByNumber">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getBlockTransactionCountByNumber)
 
 **参数**
 
-1. `QUANTITY|TAG` - 区块编号的整数，或者是字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"` 或 `"finalized"`，如 [block 参数](/developers/docs/apis/json-rpc/#block-parameter) 中所述。
+1. `QUANTITY|TAG` - 区块编号的整数，或者是字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"` 或 `"finalized"`，如 [block 参数](JSON-RPC.md#block-parameter) 中所述。
 
 ```js
 params: [
@@ -806,9 +787,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getBlockTransactionCountByNu
 
 返回与给定区块哈希匹配的区块中的叔块数量。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getUncleCountByBlockHash">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getUncleCountByBlockHash)
 
 **参数**
 
@@ -839,13 +818,11 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getUncleCountByBlockHash","p
 
 返回与给定区块号匹配的区块中的叔块数量。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getUncleCountByBlockNumber">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getUncleCountByBlockNumber)
 
 **参数**
 
-1. `QUANTITY|TAG` - 区块号的整数，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](/developers/docs/apis/json-rpc/#block-parameter)
+1. `QUANTITY|TAG` - 区块号的整数，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](JSON-RPC.md#block-parameter)
 
 ```js
 params: [
@@ -874,14 +851,12 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getUncleCountByBlockNumber",
 
 返回给定地址的代码。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getCode">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getCode)
 
 **参数**
 
 1. `DATA`，20 字节 - 地址
-2. `QUANTITY|TAG` - 整数区块号，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](/developers/docs/apis/json-rpc/#block-parameter)
+2. `QUANTITY|TAG` - 整数区块号，或者字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](JSON-RPC.md#block-parameter)
 
 ```js
 params: [
@@ -909,9 +884,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getCode","params":["0xC02aaA
 
 ### eth_sign {#eth-sign}
 
-sign 方法使用 `sign(keccak256("\x19Ethereum Signed Message:\n" + len(message) + message)))` 计算以太坊特定的签名。
+此方法按 `sign(keccak256("\x19Ethereum Signed Message:\n" + len(message) + message)))` 计算以太坊专用签名。
 
-通过在消息中添加前缀，可以使计算出的签名被识别为以太坊特定的签名。这可以防止恶意去中心化应用 (dapp) 签署任意数据（例如交易）并使用该签名冒充受害者的滥用行为。
+给消息加上前缀，签名就能被识别为以太坊专用签名。这样可以防止恶意 dapp 诱导用户签署任意数据（比如一笔交易），再拿签名冒充受害者。
 
 注意：用于签名的地址必须已解锁。
 
@@ -952,7 +927,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_sign","params":["0x9b2055d37
 - `gasPrice`: `QUANTITY` - （可选，默认值：待定）每个支付的 Gas 所使用的 gasPrice 整数值，单位为 Wei。
 - `value`: `QUANTITY` - （可选）随此交易发送的价值整数，单位为 Wei。
 - `data`: `DATA` - 合约的编译代码，或者调用的方法签名和编码参数的哈希。
-- `nonce`: `QUANTITY` - （可选）随机数的整数值。这允许覆盖使用相同随机数的自己的待处理交易。
+- `nonce`: `QUANTITY` - （可选）nonce（账户交易序号）的整数值。设置相同的 nonce 可以覆盖自己仍在待处理的交易。
 
 **返回值**
 
@@ -973,7 +948,7 @@ curl -X POST --data '{"id": 1,"jsonrpc": "2.0","method": "eth_signTransaction","
 
 ### eth_sendTransaction {#eth-sendtransaction}
 
-如果 data 字段包含代码，则创建新的消息调用交易或合约创建交易，并使用 `from` 中指定的账户对其进行签名。
+创建一笔消息调用交易；如果 data 字段包含代码，则创建合约。交易由 `from` 指定的账户签名。
 
 **参数**
 
@@ -985,7 +960,7 @@ curl -X POST --data '{"id": 1,"jsonrpc": "2.0","method": "eth_signTransaction","
 - `gasPrice`: `QUANTITY` - （可选，默认值：待定）每个支付的 Gas 所使用的 gasPrice 整数值。
 - `value`: `QUANTITY` - （可选）随此交易发送的 value 整数值。
 - `input`: `DATA` - 合约的编译代码，或者调用的方法签名与编码参数的哈希。
-- `nonce`: `QUANTITY` - （可选）随机数的整数值。这允许你覆盖使用相同随机数的自己的待处理交易。
+- `nonce`: `QUANTITY` - （可选）nonce（账户交易序号）的整数值。设置相同的 nonce 可以覆盖自己仍在待处理的交易。
 
 ```js
 params: [
@@ -1005,7 +980,7 @@ params: [
 
 `DATA`，32 字节 - 交易哈希；如果交易尚不可用，则为零哈希。
 
-在你创建合约时，如果交易已被打包到区块中，请使用 [eth_getTransactionReceipt](#eth-gettransactionreceipt) 获取合约地址。
+如果是创建合约的交易，等交易打包进区块后，用 [eth_getTransactionReceipt](#eth-gettransactionreceipt) 获取合约地址。
 
 **示例**
 
@@ -1022,7 +997,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_sendTransaction","params":[{
 
 ### eth_sendRawTransaction {#eth-sendrawtransaction}
 
-为已签名的交易创建新的消息调用交易或合约创建。
+提交一笔已签名的交易，可以是消息调用，也可以是合约创建。
 
 **参数**
 
@@ -1038,7 +1013,7 @@ params: [
 
 `DATA`，32 字节 - 交易哈希，如果交易尚不可用，则为零哈希。
 
-如果你创建了合约，在交易被打包进区块后，请使用 [eth_getTransactionReceipt](#eth-gettransactionreceipt) 来获取合约地址。
+如果创建的是合约，等交易打包进区块后，用 [eth_getTransactionReceipt](#eth-gettransactionreceipt) 获取合约地址。
 
 **示例**
 
@@ -1055,11 +1030,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_sendRawTransaction","params"
 
 ### eth_call {#eth-call}
 
-立即执行一个新的消息调用，而无需在区块链上创建交易。通常用于执行只读的智能合约函数，例如 ERC-20 合约的 `balanceOf`。
+立即执行一次消息调用，不在链上创建交易。常用于调用只读的智能合约函数，例如 ERC-20 合约的 `balanceOf`。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_call">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_call)
 
 **参数**
 
@@ -1072,7 +1045,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_sendRawTransaction","params"
 - `value`: `QUANTITY` - （可选）随此交易发送的值的整数
 - `input`: `DATA` - （可选）方法签名和编码参数的哈希。有关详细信息，请参阅 [Solidity 文档中的以太坊合约 ABI](https://docs.soliditylang.org/en/latest/abi-spec.html)。
 
-2. `QUANTITY|TAG` - 整数区块号，或字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](/developers/docs/apis/json-rpc/#block-parameter)
+2. `QUANTITY|TAG` - 整数区块号，或字符串 `"latest"`、`"earliest"`、`"pending"`、`"safe"` 或 `"finalized"`，请参阅[区块参数](JSON-RPC.md#block-parameter)
 
 **返回值**
 
@@ -1093,15 +1066,13 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_call","params":[{see above}]
 
 ### eth_estimateGas {#eth-estimategas}
 
-生成并返回完成该交易所需 Gas 的估算值。该交易不会被添加到区块链中。请注意，由于 EVM 机制和节点性能等多种原因，估算值可能会大大超过交易实际使用的 Gas 量。
+估算并返回完成这笔交易所需的 Gas，交易本身不会上链。注意：受 EVM 执行机制和节点性能等因素影响，估算值可能明显高于实际消耗。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_estimateGas">
-  在演练场中尝试此端点
-</ButtonLink>
+[在演练场中尝试此端点](https://ethereum-json-rpc.com/?method=eth_estimateGas)
 
 **参数**
 
-参见 [eth_call](#eth-call) 参数，但所有属性都是可选的。如果未指定 gas 上限，Geth 会将待处理区块的区块 gas 上限作为上限。因此，当 Gas 量高于待处理区块的 gas 上限时，返回的估算值可能不足以执行该调用/交易。
+参数参见 [eth_call](#eth-call)，但所有字段都可选。未指定 gas 上限时，Geth 以待处理区块的 gas 上限为上限；因此当所需 Gas 超过该上限时，返回的估算值可能不足以执行这笔调用/交易。
 
 **返回值**
 
@@ -1124,9 +1095,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_estimateGas","params":[{see 
 
 根据哈希返回关于某个区块的信息。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getBlockByHash">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getBlockByHash)
 
 **参数**
 
@@ -1204,13 +1173,11 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getBlockByHash","params":["0
 
 根据区块号返回有关区块的信息。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getBlockByNumber">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getBlockByNumber)
 
 **参数**
 
-1. `QUANTITY|TAG` - 区块号的整数，或字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"` 或 `"finalized"`，如 [block 参数](/developers/docs/apis/json-rpc/#block-parameter) 中所述。
+1. `QUANTITY|TAG` - 区块号的整数，或字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"` 或 `"finalized"`，如 [block 参数](JSON-RPC.md#block-parameter) 中所述。
 2. `Boolean` - 如果为 `true`，则返回完整的交易对象；如果为 `false`，则仅返回交易的哈希。
 
 ```js
@@ -1236,9 +1203,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":[
 
 返回通过交易哈希请求的交易信息。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getTransactionByHash">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getTransactionByHash)
 
 **参数**
 
@@ -1299,9 +1264,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getTransactionByHash","param
 
 通过区块哈希和交易索引位置返回有关交易的信息。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getTransactionByBlockHashAndIndex">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getTransactionByBlockHashAndIndex)
 
 **参数**
 
@@ -1331,13 +1294,11 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getTransactionByBlockHashAnd
 
 通过区块号和交易索引位置返回关于某笔交易的信息。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getTransactionByBlockNumberAndIndex">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getTransactionByBlockNumberAndIndex)
 
 **参数**
 
-1. `QUANTITY|TAG` - 区块号，或字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"` 或 `"finalized"`，如 [block 参数](/developers/docs/apis/json-rpc/#block-parameter) 中所述。
+1. `QUANTITY|TAG` - 区块号，或字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"` 或 `"finalized"`，如 [block 参数](JSON-RPC.md#block-parameter) 中所述。
 2. `QUANTITY` - 交易索引位置。
 
 ```js
@@ -1363,7 +1324,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getTransactionByBlockNumberA
 
 通过交易哈希返回交易的收据。
 
-**注意** 待处理的交易无法获取收据。
+**注意**：待处理的交易没有收据。
 
 **参数**
 
@@ -1431,9 +1392,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getTransactionReceipt","para
 
 通过哈希和叔块索引位置返回关于某个区块的叔块信息。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getUncleByBlockHashAndIndex">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getUncleByBlockHashAndIndex)
 
 **参数**
 
@@ -1465,13 +1424,11 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getUncleByBlockHashAndIndex"
 
 返回有关指定区块编号和叔块索引位置的叔块信息。
 
-<ButtonLink size="sm" variant="outline" href="https://ethereum-json-rpc.com/?method=eth_getUncleByBlockNumberAndIndex">
-  在演练场中尝试端点
-</ButtonLink>
+[在演练场中尝试端点](https://ethereum-json-rpc.com/?method=eth_getUncleByBlockNumberAndIndex)
 
 **参数**
 
-1. `QUANTITY|TAG` - 区块编号，或字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"`、`"finalized"`，如 [block 参数](/developers/docs/apis/json-rpc/#block-parameter) 中所述。
+1. `QUANTITY|TAG` - 区块编号，或字符串 `"earliest"`、`"latest"`、`"pending"`、`"safe"`、`"finalized"`，如 [block 参数](JSON-RPC.md#block-parameter) 中所述。
 2. `QUANTITY` - 叔块的索引位置。
 
 ```js
@@ -1497,25 +1454,26 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getUncleByBlockNumberAndInde
 
 ### eth_newFilter {#eth-newfilter}
 
-根据过滤器选项创建一个过滤器对象，以便在状态发生变化（日志）时发出通知。
-要检查状态是否已更改，请调用 [eth_getFilterChanges](#eth-getfilterchanges)。
+根据过滤选项创建一个过滤器，状态变化（产生日志）时即可收到通知。
+调用 [eth_getFilterChanges](#eth-getfilterchanges) 检查是否有新变化。
 
-**关于指定主题过滤器的说明：**
-主题是依赖于顺序的。包含主题 [A, B] 的日志的交易将与以下主题过滤器匹配：
+**主题（topic）过滤说明：**
+主题与顺序相关。一条包含主题 [A, B] 的日志，会匹配以下过滤器：
 
 - `[]` “任何内容”
 - `[A]` “A 在第一个位置（以及之后的任何内容）”
 - `[null, B]` “第一个位置的任何内容，且 B 在第二个位置（以及之后的任何内容）”
 - `[A, B]` “A 在第一个位置，且 B 在第二个位置（以及之后的任何内容）”
 - `[[A, B], [A, B]]` “（A 或 B）在第一个位置，且（A 或 B）在第二个位置（以及之后的任何内容）”
-- **参数**
+
+**参数**
 
 1. `Object` - 过滤器选项：
 
 - `fromBlock`: `QUANTITY|TAG` - （可选，默认值：`"latest"`）整数区块号，或者使用 `"latest"` 表示最新提议的区块，`"safe"` 表示最新的安全区块，`"finalized"` 表示最新已最终确定的区块，或者使用 `"pending"`、`"earliest"` 表示尚未包含在区块中的交易。
 - `toBlock`: `QUANTITY|TAG` - （可选，默认值：`"latest"`）整数区块号，或者使用 `"latest"` 表示最新提议的区块，`"safe"` 表示最新的安全区块，`"finalized"` 表示最新已最终确定的区块，或者使用 `"pending"`、`"earliest"` 表示尚未包含在区块中的交易。
 - `address`: `DATA|Array`，20 字节 - （可选）合约地址或日志应源自的地址列表。
-- `topics`: `Array of DATA`，- （可选）32 字节 `DATA` 主题的数组。主题是依赖于顺序的。每个主题也可以是带有“或”选项的 DATA 数组。
+- `topics`: `Array of DATA` - （可选）32 字节 `DATA` 主题的数组。主题与顺序相关，每个主题也可以是一个 DATA 数组，表示「或」关系。
 
 ```js
 params: [
@@ -1553,8 +1511,8 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_newFilter","params":[{"topic
 
 ### eth_newBlockFilter {#eth-newblockfilter}
 
-在节点中创建一个过滤器，以便在有新区块到达时发出通知。
-要检查状态是否已更改，请调用 [eth_getFilterChanges](#eth-getfilterchanges)。
+在节点中创建一个过滤器，有新区块到达时即可收到通知。
+调用 [eth_getFilterChanges](#eth-getfilterchanges) 检查是否有新变化。
 
 **参数**
 无
@@ -1577,8 +1535,8 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_newBlockFilter","params":[],
 
 ### eth_newPendingTransactionFilter {#eth-newpendingtransactionfilter}
 
-在节点中创建一个过滤器，以便在新的待处理交易到达时发出通知。
-要检查状态是否已更改，请调用 [eth_getFilterChanges](#eth-getfilterchanges)。
+在节点中创建一个过滤器，有新的待处理交易到达时即可收到通知。
+调用 [eth_getFilterChanges](#eth-getfilterchanges) 检查是否有新变化。
 
 **参数**
 无
@@ -1601,8 +1559,8 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_newPendingTransactionFilter"
 
 ### eth_uninstallFilter {#eth-uninstallfilter}
 
-卸载具有给定 ID 的过滤器。当不再需要监听时，应始终调用此方法。
-此外，如果一段时间内没有使用 [eth_getFilterChanges](#eth-getfilterchanges) 请求过滤器，它们将会超时。
+卸载指定 ID 的过滤器。不再需要监听时，务必调用此方法。
+另外，长时间不用 [eth_getFilterChanges](#eth-getfilterchanges) 轮询的过滤器会自动超时。
 
 **参数**
 
@@ -1632,7 +1590,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_uninstallFilter","params":["
 
 ### eth_getFilterChanges {#eth-getfilterchanges}
 
-过滤器的轮询方法，返回自上次轮询以来发生的日志数组。
+轮询过滤器，返回自上次轮询以来新增的日志数组。
 
 **参数**
 
@@ -1660,7 +1618,7 @@ params: [
   - `data`: `DATA` - 可变长度的非索引日志数据。（在 _Solidity_ 中：零个或多个 32 字节的非索引日志参数。）
   - `topics`: `Array of DATA` - 包含 0 到 4 个 32 字节 `DATA` 索引日志参数的数组。（在 _Solidity_ 中：第一个主题是事件签名的_哈希_（例如 `Deposit(address,bytes32,uint256)`），除非你使用 `anonymous` 说明符声明了该事件。）
 
-- **示例**
+**示例**
 
 ```js
 // 请求
@@ -1686,7 +1644,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getFilterChanges","params":[
 
 ### eth_getFilterLogs {#eth-getfilterlogs}
 
-返回与给定 id 的过滤器匹配的所有日志的数组。
+返回指定 ID 过滤器匹配的所有日志。
 
 **参数**
 
@@ -1712,7 +1670,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getFilterLogs","params":["0x
 
 ### eth_getLogs {#eth-getlogs}
 
-返回与给定过滤器对象匹配的所有日志的数组。
+返回与给定过滤条件匹配的所有日志。
 
 **参数**
 
@@ -1721,7 +1679,7 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getFilterLogs","params":["0x
 - `fromBlock`: `QUANTITY|TAG` - （可选，默认值：`"latest"`）整数区块号，或者使用 `"latest"` 表示最新提议的区块，`"safe"` 表示最新的安全区块，`"finalized"` 表示最新已最终确定的区块，或者使用 `"pending"`、`"earliest"` 表示尚未包含在区块中的交易。
 - `toBlock`: `QUANTITY|TAG` - （可选，默认值：`"latest"`）整数区块号，或者使用 `"latest"` 表示最新提议的区块，`"safe"` 表示最新的安全区块，`"finalized"` 表示最新已最终确定的区块，或者使用 `"pending"`、`"earliest"` 表示尚未包含在区块中的交易。
 - `address`: `DATA|Array`，20 字节 - （可选）日志来源的合约地址或地址列表。
-- `topics`: `Array of DATA` - （可选）32 字节 `DATA` 主题的数组。主题与顺序相关。每个主题也可以是带有“或”选项的 DATA 数组。
+- `topics`: `Array of DATA` - （可选）32 字节 `DATA` 主题的数组。主题与顺序相关，每个主题也可以是一个 DATA 数组，表示「或」关系。
 - `blockHash`: `DATA`，32 字节 - （可选，**未来**）随着 EIP-234 的加入，`blockHash` 将成为一个新的过滤器选项，它将返回的日志限制在具有 32 字节哈希 `blockHash` 的单个区块中。使用 `blockHash` 等同于 `fromBlock` = `toBlock` = 具有哈希 `blockHash` 的区块号。如果过滤条件中存在 `blockHash`，则不允许使用 `fromBlock` 和 `toBlock`。
 
 ```js
@@ -1750,9 +1708,9 @@ curl -X POST --data '{"jsonrpc":"2.0","method":"eth_getLogs","params":[{"topics"
 
 ### 使用 JSON-RPC 部署合约 {#deploying-contract}
 
-本节包含仅使用 RPC 接口部署合约的演示。还有其他部署合约的途径可以抽象掉这种复杂性——例如，使用构建在 RPC 接口之上的库，如 [Web3.js](https://web3js.readthedocs.io/) 和 [Web3.py](https://github.com/ethereum/web3.py)。这些抽象通常更容易理解且不易出错，但了解其底层原理仍然很有帮助。
+本节演示只用 RPC 接口部署合约。实际开发中更常用 [Web3.js](https://web3js.readthedocs.io/)、[Web3.py](https://github.com/ethereum/web3.py) 这类构建在 RPC 之上的库，它们封装了这些复杂步骤，更简单也更不易出错——但理解底层原理仍然值得。
 
-以下是一个名为 `Multiply7` 的简单智能合约，它将使用 JSON-RPC 接口部署到以太坊节点。本教程假设读者已经在运行一个 Geth 节点。有关节点和客户端的更多信息，请参见[此处](/developers/docs/nodes-and-clients/run-a-node)。请参阅各个[客户端](/developers/docs/nodes-and-clients/)文档，了解如何为非 Geth 客户端启动 HTTP JSON-RPC。大多数客户端默认在 `localhost:8545` 上提供服务。
+下面用 JSON-RPC 把一个简单的 `Multiply7` 合约部署到以太坊节点。教程假设你已经在运行 Geth 节点（参见[运行节点](../基础主题/节点和客户端/运行节点.md)）。其他客户端如何开启 HTTP JSON-RPC，请查阅各[客户端](../基础主题/节点和客户端/节点和客户端.md)文档。大多数客户端默认监听 `localhost:8545`。
 
 ```javascript
 contract Multiply7 {
@@ -1764,15 +1722,15 @@ contract Multiply7 {
 }
 ```
 
-首先要做的是确保 HTTP RPC 接口已启用。这意味着我们在启动时为 Geth 提供 `--http` 标志。在本例中，我们在私有开发链上使用 Geth 节点。使用这种方法，我们不需要真实网络上的以太币。
+第一步是启用 HTTP RPC 接口：启动 Geth 时加上 `--http` 标志。本例在私有开发链上运行 Geth，不需要真实网络上的 ETH。
 
 ```bash
 geth --http --dev console 2>>geth.log
 ```
 
-这将在 `http://localhost:8545` 上启动 HTTP RPC 接口。
+HTTP RPC 接口随即在 `http://localhost:8545` 上启动。
 
-我们可以通过使用 [curl](https://curl.se) 检索 Coinbase 地址（通过从账户数组中获取第一个地址）和余额来验证接口是否正在运行。请注意，这些示例中的数据在你的本地节点上会有所不同。如果你想尝试这些命令，请将第二个 curl 请求中的请求参数替换为第一个请求返回的结果。
+用 [curl](https://curl.se) 查一下 Coinbase 地址（账户数组的第一个地址）和余额，就能验证接口是否正常。注意：你本地节点返回的数据会和示例不同，动手尝试时请把第二个请求里的地址换成第一个请求返回的结果。
 
 ```bash
 curl --data '{"jsonrpc":"2.0","method":"eth_accounts","params":[], "id":1}' -H "Content-Type: application/json" localhost:8545
@@ -1782,16 +1740,16 @@ curl --data '{"jsonrpc":"2.0","method":"eth_getBalance", "params": ["0x9b1d35635
 {"id":2,"jsonrpc":"2.0","result":"0x1639e49bba16280000"}
 ```
 
-由于数字是十六进制编码的，余额将以十六进制字符串的形式返回，单位为 Wei。如果我们想以数字形式获取以太币余额，我们可以使用 Geth 控制台中的 web3。
+余额以十六进制字符串返回，单位是 wei。想换算成 ETH 数值，可以用 Geth 控制台里的 web3：
 
 ```javascript
 web3.fromWei("0x1639e49bba16280000", "ether")
 // "410"
 ```
 
-现在我们的私有开发链上有一些以太币了，我们可以部署合约。第一步是将 Multiply7 合约编译为可以发送到 EVM 的字节码。要安装 Solidity 编译器 solc，请遵循 [Solidity 文档](https://docs.soliditylang.org/en/latest/installing-solidity.html)。（你可能希望使用较旧的 `solc` 版本，以匹配[我们示例中使用的编译器版本](https://github.com/ethereum/solidity/releases/tag/v0.4.20)。）
+私有开发链上有了 ETH，就可以部署合约了。先安装 Solidity 编译器 solc（见 [Solidity 文档](https://docs.soliditylang.org/en/latest/installing-solidity.html)；建议使用与[示例一致的编译器版本](https://github.com/ethereum/solidity/releases/tag/v0.4.20)）。
 
-下一步是将 Multiply7 合约编译为可以发送到 EVM 的字节码。
+然后把 Multiply7 编译成可发送给 EVM 的字节码：
 
 ```bash
 echo 'pragma solidity ^0.4.16; contract Multiply7 { event Print(uint); function multiply(uint input) public returns (uint) { Print(input * 7); return input * 7; } }' | solc --bin
@@ -1801,58 +1759,58 @@ Binary:
 6060604052341561000f57600080fd5b60eb8061001d6000396000f300606060405260043610603f576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff168063c6888fa1146044575b600080fd5b3415604e57600080fd5b606260048080359060200190919050506078565b6040518082815260200191505060405180910390f35b60007f24abdb5865df5079dcc5ac590ff6f01d5c16edbc5fab4e195d9febd1114503da600783026040518082815260200191505060405180910390a16007820290509190505600a165627a7a7230582040383f19d9f65246752244189b02f56e8d0980ed44e7a56c0b200458caad20bb0029
 ```
 
-现在我们有了编译后的代码，我们需要确定部署它需要花费多少 Gas。RPC 接口有一个 `eth_estimateGas` 方法，可以为我们提供估算值。
+有了字节码，接下来估算部署要花多少 Gas。用 `eth_estimateGas` 方法：
 
 ```bash
 curl --data '{"jsonrpc":"2.0","method": "eth_estimateGas", "params": [{"from": "0x9b1d35635cc34752ca54713bb99d38614f63c955", "data": "0x6060604052341561000f57600080fd5b60eb8061001d6000396000f300606060405260043610603f576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff168063c6888fa1146044575b600080fd5b3415604e57600080fd5b606260048080359060200190919050506078565b6040518082815260200191505060405180910390f35b60007f24abdb5865df5079dcc5ac590ff6f01d5c16edbc5fab4e195d9febd1114503da600783026040518082815260200191505060405180910390a16007820290509190505600a165627a7a7230582040383f19d9f65246752244189b02f56e8d0980ed44e7a56c0b200458caad20bb0029"}], "id": 5}' -H "Content-Type: application/json" localhost:8545
 {"jsonrpc":"2.0","id":5,"result":"0x1c31e"}
 ```
 
-最后部署合约。
+最后部署合约：
 
 ```bash
 curl --data '{"jsonrpc":"2.0","method": "eth_sendTransaction", "params": [{"from": "0x9b1d35635cc34752ca54713bb99d38614f63c955", "gas": "0x1c31e", "data": "0x6060604052341561000f57600080fd5b60eb8061001d6000396000f300606060405260043610603f576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff168063c6888fa1146044575b600080fd5b3415604e57600080fd5b606260048080359060200190919050506078565b6040518082815260200191505060405180910390f35b60007f24abdb5865df5079dcc5ac590ff6f01d5c16edbc5fab4e195d9febd1114503da600783026040518082815260200191505060405180910390a16007820290509190505600a165627a7a7230582040383f19d9f65246752244189b02f56e8d0980ed44e7a56c0b200458caad20bb0029"}], "id": 6}' -H "Content-Type: application/json" localhost:8545
 {"id":6,"jsonrpc":"2.0","result":"0xe1f3095770633ab2b18081658bad475439f6a08c902d0915903bafff06e6febf"}
 ```
 
-交易被节点接受并返回一个交易哈希。此哈希可用于跟踪交易。下一步是确定我们合约部署的地址。每笔执行的交易都会创建一个收据。此收据包含有关交易的各种信息，例如交易包含在哪个区块中以及 EVM 使用了多少 Gas。如果交易创建了一个合约，它还将包含合约地址。我们可以使用 `eth_getTransactionReceipt` RPC 方法检索收据。
+节点接受交易后返回交易哈希，可以用它跟踪交易。接下来要确定合约部署到了哪个地址：每笔执行的交易都会生成一张收据，记录交易所在的区块、EVM 消耗的 Gas 等信息；如果交易创建了合约，收据里还有合约地址。用 `eth_getTransactionReceipt` 查询：
 
 ```bash
 curl --data '{"jsonrpc":"2.0","method": "eth_getTransactionReceipt", "params": ["0xe1f3095770633ab2b18081658bad475439f6a08c902d0915903bafff06e6febf"], "id": 7}' -H "Content-Type: application/json" localhost:8545
 {"jsonrpc":"2.0","id":7,"result":{"blockHash":"0x77b1a4f6872b9066312de3744f60020cbd8102af68b1f6512a05b7619d527a4f","blockNumber":"0x1","contractAddress":"0x4d03d617d700cf81935d7f797f4e2ae719648262","cumulativeGasUsed":"0x1c31e","from":"0x9b1d35635cc34752ca54713bb99d38614f63c955","gasUsed":"0x1c31e","logs":[],"logsBloom":"0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","status":"0x1","to":null,"transactionHash":"0xe1f3095770633ab2b18081658bad475439f6a08c902d0915903bafff06e6febf","transactionIndex":"0x0"}}
 ```
 
-我们的合约创建于 `0x4d03d617d700cf81935d7f797f4e2ae719648262`。如果返回空结果而不是收据，则意味着交易尚未包含在区块中。稍等片刻，检查你的共识客户端是否正在运行，然后重试。
+合约部署在 `0x4d03d617d700cf81935d7f797f4e2ae719648262`。如果返回空结果，说明交易还没打包进区块：稍等片刻，确认共识客户端在运行，然后重试。
 
 #### 与智能合约交互 {#interacting-with-smart-contract}
 
-在本例中，我们将使用 `eth_sendTransaction` 向合约的 `multiply` 方法发送一笔交易。
+下面用 `eth_sendTransaction` 调用合约的 `multiply` 方法。
 
-`eth_sendTransaction` 需要几个参数，特别是 `from`、`to` 和 `data`。`From` 是我们账户的公共地址，`to` 是合约地址。`data` 参数包含一个有效负载，该负载定义了必须调用哪个方法以及使用哪些参数。这就是 [ABI（应用程序二进制接口）](https://docs.soliditylang.org/en/latest/abi-spec.html) 发挥作用的地方。ABI 是一个 JSON 文件，定义了如何为 EVM 定义和编码数据。
+`eth_sendTransaction` 的关键参数是 `from`、`to` 和 `data`：`from` 是我们账户的公开地址，`to` 是合约地址，`data` 是调用载荷，指明调用哪个方法、传什么参数。这里就要用到 [ABI（应用二进制接口）](https://docs.soliditylang.org/en/latest/abi-spec.html)——一份 JSON 文件，定义了数据如何为 EVM 编码。
 
-有效负载的字节定义了调用合约中的哪个方法。这是对函数名称及其参数类型进行 Keccak 哈希计算后的前 4 个字节，并进行了十六进制编码。multiply 函数接受一个 uint，它是 uint256 的别名。这给我们留下了：
+载荷的前 4 个字节是函数选择器：对函数名和参数类型做 Keccak 哈希，取前 4 个字节的十六进制编码。multiply 接受一个 uint（uint256 的别名），所以：
 
 ```javascript
 web3.sha3("multiply(uint256)").substring(0, 10)
 // "0xc6888fa1"
 ```
 
-下一步是对参数进行编码。只有一个 uint256，假设值为 6。ABI 有一个部分指定了如何编码 uint256 类型。
+下一步编码参数。这里只有一个 uint256，假设值为 6。ABI 规定了 uint256 的编码方式：
 
-`int<M>: enc(X)` 是 X 的大端序二进制补码编码，对于负数 X，在高位（左侧）填充 0xff，对于正数 X，填充零字节，使得长度为 32 字节的倍数。
+`int<M>: enc(X)` 是 X 的大端序二进制补码编码：负数在高位（左侧）填充 0xff，正数填充零字节，总长度为 32 字节的倍数。
 
-这编码为 `0000000000000000000000000000000000000000000000000000000000000006`。
+6 编码后就是 `0000000000000000000000000000000000000000000000000000000000000006`。
 
-将函数选择器和编码后的参数结合起来，我们的数据将是 `0xc6888fa10000000000000000000000000000000000000000000000000000000000000006`。
+把函数选择器和编码后的参数拼起来，data 就是 `0xc6888fa10000000000000000000000000000000000000000000000000000000000000006`。
 
-现在可以将其发送到节点：
+发送到节点：
 
 ```bash
 curl --data '{"jsonrpc":"2.0","method": "eth_sendTransaction", "params": [{"from": "0xeb85a5557e5bdc18ee1934a89d8bb402398ee26a", "to": "0x6ff93b4b46b41c0c3c9baee01c255d3b4675963d", "data": "0xc6888fa10000000000000000000000000000000000000000000000000000000000000006"}], "id": 8}' -H "Content-Type: application/json" localhost:8545
 {"id":8,"jsonrpc":"2.0","result":"0x759cf065cbc22e9d779748dc53763854e5376eea07409e590c990eafc0869d74"}
 ```
 
-由于发送了一笔交易，因此返回了一个交易哈希。检索收据得到：
+发送的是交易，所以返回交易哈希。查询收据：
 
 ```javascript
 {
@@ -1876,19 +1834,19 @@ curl --data '{"jsonrpc":"2.0","method": "eth_sendTransaction", "params": [{"from
 }
 ```
 
-收据包含一个日志。此日志由 EVM 在交易执行时生成并包含在收据中。`multiply` 函数显示触发了 `Print` 事件，其值为输入乘以 7。由于 `Print` 事件的参数是 uint256，我们可以根据 ABI 规则对其进行解码，这将为我们留下预期的十进制数 42。除了数据之外，值得注意的是，主题（topics）可用于确定哪个事件创建了日志：
+收据里有一条日志，由 EVM 在执行交易时生成：`multiply` 触发了 `Print` 事件，值为输入乘以 7。`Print` 的参数是 uint256，按 ABI 规则解码就得到预期的十进制数 42。另外，主题（topics）可以用来判断日志由哪个事件产生：
 
 ```javascript
 web3.sha3("Print(uint256)")
 // "24abdb5865df5079dcc5ac590ff6f01d5c16edbc5fab4e195d9febd1114503da"
 ```
 
-这只是对一些最常见任务的简要介绍，演示了 JSON-RPC 的直接用法。
+以上只是最常见任务的简要演示，展示了 JSON-RPC 的直接用法。
 
 ## 相关主题 {#related-topics}
 
 - [JSON-RPC 规范](https://www.jsonrpc.org/specification)
-- [节点与客户端](/developers/docs/nodes-and-clients/)
-- [JavaScript API](/developers/docs/apis/javascript/)
-- [后端 API](/developers/docs/apis/backend/)
-- [执行客户端](/developers/docs/nodes-and-clients/#execution-clients)
+- [节点与客户端](../基础主题/节点和客户端/节点和客户端.md)
+- [JavaScript API](JavaScript%20API.md)
+- [后端 API](后端%20API.md)
+- [执行客户端](../基础主题/节点和客户端/节点和客户端.md#execution-clients)

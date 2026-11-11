@@ -4,26 +4,33 @@ description: "深入了解 Dagger-Hashimoto 算法。"
 lang: zh
 ---
 
-Dagger-Hashimoto 是以太坊挖矿算法的最初研究实现和规范。Dagger-Hashimoto 被 [Ethash](/developers/docs/consensus-mechanisms/pow/mining/mining-algorithms/#ethash) 取代。2022 年 9 月 15 日，在[合并](/roadmap/merge/)时，挖矿被完全关闭。从那时起，以太坊转而使用[权益证明 (PoS)](/developers/docs/consensus-mechanisms/pos)机制来保障安全。本页面仅供历史参考——此处的信息不再适用于合并后的以太坊。
+> **本文要点**
+> - Dagger-Hashimoto 是以太坊挖矿算法的最初研究实现与规范，主网上线前已被 Ethash 取代
+> - 设计目标：抗 ASIC、轻客户端可高效验证；额外修改后还可要求全链存储
+> - 用 Dagger 算法生成大型 DAG 数据集：挖矿必须存下它，验证只需重算一棵小子树
+> - 双缓冲让数据集平滑换代，避免全网突然重算带来的 51% 攻击窗口
+> - 附录给出数论证明：Lehmer RNG 周期足够长，模幂哈希的碰撞率足够低
 
-## 先决条件 {#prerequisites}
+Dagger-Hashimoto 是以太坊挖矿算法的最初研究实现与规范，后来被 [Ethash](挖矿算法.md#ethash) 取代。2022 年 9 月 15 日[合并](https://ethereum.org/zh/roadmap/merge/)完成后，挖矿彻底关闭，以太坊改用[权益证明（PoS）](../../../权益证明%20(PoS)/权益证明%20(PoS).md)机制保障安全。本页面仅供历史参考——此处的信息不再适用于合并后的以太坊。
 
-为了更好地理解本页面，我们建议您首先阅读[工作量证明 (PoW) 共识](/developers/docs/consensus-mechanisms/pow)、[挖矿](/developers/docs/consensus-mechanisms/pow/mining)以及[挖矿算法](/developers/docs/consensus-mechanisms/pow/mining/mining-algorithms)。
+## 前提条件 {#prerequisites}
+
+建议先阅读[工作量证明（PoW）共识](../../工作量证明%20(PoW).md)、[挖矿](../挖矿.md)和[挖矿算法](挖矿算法.md)。
 
 ## Dagger-Hashimoto {#dagger-hashimoto}
 
-Dagger-Hashimoto 旨在实现两个目标：
+Dagger-Hashimoto 有两个设计目标：
 
-1.  **抗 ASIC**：为该算法创建专用硬件所带来的收益应尽可能小
+1.  **抗 ASIC**：为这个算法制造专用硬件，收益应尽可能小。
 2.  **轻客户端可验证性**：轻客户端应能高效地验证区块。
 
-通过额外的修改，我们还说明了如何在需要时实现第三个目标，但这会增加额外的复杂性：
+再加一些修改，还能实现第三个目标，代价是更高的复杂度：
 
-**全链存储**：挖矿应要求存储完整的区块链状态（由于以太坊状态树的不规则结构，我们预计可以进行一些修剪，特别是针对一些常用合约，但我们希望尽量减少这种情况）。
+**全链存储**：挖矿应要求存储完整的区块链状态。由于以太坊状态树结构不规则，预计可以做一些修剪（尤其针对一些常用合约），但我们希望尽量减少这种情况。
 
 ## DAG 生成 {#dag-generation}
 
-该算法的代码将在下面用 Python 定义。首先，我们提供 `encode_int`，用于将指定精度的无符号整数编组为字符串。同时也给出了它的逆运算：
+下面用 Python 定义算法代码。首先是 `encode_int`，把指定精度的无符号整数编码为字符串，以及它的逆运算：
 
 ```python
 NUM_BITS = 512
@@ -45,7 +52,7 @@ def decode_int(s):
     return x
 ```
 
-接下来，我们假设 `sha3` 是一个接受整数并输出整数的函数，而 `dbl_sha3` 是一个双重 SHA-3 函数；如果将此参考代码转换为实现，请使用：
+接着假设 `sha3` 是一个接受整数、输出整数的函数，`dbl_sha3` 是双重 SHA-3 函数。如果要把这份参考代码落地为实现，请使用：
 
 ```python
 from pyethereum import utils
@@ -62,7 +69,7 @@ def dbl_sha3(x):
 
 ### 参数 {#parameters}
 
-该算法使用的参数如下：
+算法使用的参数如下：
 
 ```python
 SAFE_PRIME_512 = 2**512 - 38117     # 小于 2**512 的最大安全素数
@@ -82,7 +89,7 @@ params = {
 }
 ```
 
-在这种情况下，`P` 是一个被选定的素数，使得 `log₂(P)` 略小于 512，这对应于我们一直用来表示数字的 512 位。请注意，实际上只需要存储 DAG 的后半部分，因此实际的 RAM 需求从 1 GB 开始，并以每年 441 MB 的速度增长。
+这里 `P` 是精心挑选的素数，`log₂(P)` 略小于 512，对应我们一直用来表示数字的 512 位。注意：实际上只需存储 DAG 的后半部分，所以真实的 RAM 需求从 1 GB 起步，并以每年 441 MB 的速度增长。
 
 ### Dagger 图构建 {#dagger-graph-building}
 
@@ -101,15 +108,15 @@ def produce_dag(params, seed, length):
     return o
 ```
 
-本质上，它从一个单节点 `sha3(seed)` 开始构建图，然后基于随机的先前节点依次添加其他节点。创建新节点时，会计算种子的模幂，以随机选择一些小于 `i` 的索引（使用上面的 `x % i`），并将这些索引处的节点值用于计算，从而为 `x` 生成一个新值，然后将其输入到一个小型工作量证明函数（基于 XOR）中，最终生成图在索引 `i` 处的值。这种特定设计背后的基本原理是强制对 DAG 进行顺序访问；在知道当前值之前，无法确定将要访问的 DAG 的下一个值。最后，模幂运算对结果进行进一步的哈希处理。
+它从单个节点 `sha3(seed)` 开始建图，再基于随机选取的先前节点逐个添加新节点。创建新节点时，先对种子做模幂运算，随机选出一些小于 `i` 的索引（即上面的 `x % i`），取这些索引处的节点值参与计算，为 `x` 得到一个新值；再把它送入一个基于 XOR 的小型工作量证明函数，最终生成图在索引 `i` 处的值。这样设计是为了强制对 DAG 的顺序访问：不知道当前值，就无法确定下一个要访问的 DAG 值。最后，模幂运算对结果再做一次哈希。
 
-该算法依赖于数论中的几个结果。有关讨论，请参见下面的附录。
+该算法依赖数论中的几个结论，讨论见文末附录。
 
 ## 轻客户端评估 {#light-client-evaluation}
 
-上述图构建旨在允许通过仅计算少量节点的子树并仅需要少量辅助内存来重建图中的每个节点。请注意，当 k=1 时，子树只是一个向上延伸到 DAG 中第一个元素的值链。
+上面的图构建方式，让每个节点都可以只计算一小棵子树、只用少量辅助内存就重建出来。注意当 k=1 时，子树就是一条向上延伸到 DAG 首个元素的值链。
 
-DAG 的轻客户端计算函数工作原理如下：
+DAG 的轻客户端计算函数如下：
 
 ```python
 def quick_calc(params, seed, p):
@@ -131,13 +138,13 @@ def quick_calc(params, seed, p):
     return quick_calc_cached(p)
 ```
 
-本质上，它只是上述算法的重写，删除了计算整个 DAG 值的循环，并将早期的节点查找替换为递归调用或缓存查找。请注意，对于 `k=1`，缓存是不必要的，尽管进一步的优化实际上预先计算了 DAG 的前几千个值，并将其作为计算的静态缓存保留；有关此代码实现，请参见附录。
+本质上，它就是上述算法的改写：去掉遍历整个 DAG 的循环，把对早期节点的查找换成递归调用或缓存查找。注意 k=1 时缓存并非必需；不过进一步的优化会预先算出 DAG 的前几千个值，作为静态缓存保留。这部分实现见附录。
 
 ## DAG 的双缓冲 {#double-buffer}
 
-在全节点客户端中，使用了由上述公式生成的 2 个 DAG 的[双缓冲 (double buffer)](https://wikipedia.org/wiki/Multiple_buffering)。其理念是，根据上述参数，每隔 `epochtime` 个区块生成一次 DAG。客户端不使用最新生成的 DAG，而是使用前一个 DAG。这样做的好处是，它允许随着时间的推移替换 DAG，而无需引入矿工必须突然重新计算所有数据的步骤。否则，可能会在固定时间间隔内出现链处理突然暂时变慢的情况，并急剧增加中心化程度。从而在重新计算所有数据之前的几分钟内带来 51%攻击风险。
+全节点客户端使用[双缓冲（double buffer）](https://wikipedia.org/wiki/Multiple_buffering)，同时维护按上述公式生成的两个 DAG。思路是：每隔 `epochtime` 个区块生成一个新 DAG，但客户端不用最新生成的，而用前一个。好处是 DAG 可以随时间平滑换代，不必让矿工在某个时刻突然重算全部数据。否则，每隔固定时间链的处理就会骤然变慢，中心化程度急剧上升——在重算完成前的几分钟里，甚至存在 51% 攻击的风险。
 
-用于生成计算区块工作量所需 DAG 集合的算法如下：
+生成「计算区块工作量所需 DAG 集合」的算法如下：
 
 ```python
 def get_prevhash(n):
@@ -176,7 +183,7 @@ def get_daggerset(params, block):
 
 ## Hashimoto {#hashimoto}
 
-最初 Hashimoto 算法背后的理念是将区块链用作数据集，执行一项计算：从区块链中选择 N 个索引，收集这些索引处的交易，对这些数据执行 XOR 运算，并返回结果的哈希。Thaddeus Dryja 的原始算法（为保持一致性已转换为 Python）如下：
+Hashimoto 最初的思路是把区块链本身当数据集：从链上选出 N 个索引，收集这些索引处的交易，对数据做 XOR，再返回结果的哈希。Thaddeus Dryja 的原始算法（为保持一致已转成 Python）如下：
 
 ```python
 def orig_hashimoto(prev_hash, merkle_root, list_of_transactions, nonce):
@@ -189,7 +196,7 @@ def orig_hashimoto(prev_hash, merkle_root, list_of_transactions, nonce):
     return txid_mix ^ (nonce << 192)
 ```
 
-不幸的是，虽然 Hashimoto 被认为是内存困难 (RAM hard) 的，但它依赖于 256 位算术，这具有相当大的计算开销。然而，Dagger-Hashimoto 在索引其数据集时仅使用最低有效 64 位来解决此问题。
+遗憾的是，Hashimoto 虽然算得上内存困难（RAM hard），却依赖 256 位算术，计算开销相当大。Dagger-Hashimoto 的解决办法是：索引数据集时只取最低的 64 位。
 
 ```python
 def hashimoto(dag, dagsize, params, header, nonce):
@@ -200,7 +207,7 @@ def hashimoto(dag, dagsize, params, header, nonce):
     return dbl_sha3(mix)
 ```
 
-双重 SHA-3 的使用允许一种零数据、近乎即时的预验证形式，仅验证是否提供了正确的中间值。这一外层工作量证明非常适合 ASIC 且相当薄弱，但它的存在是为了使 DDoS 攻击变得更加困难，因为必须完成少量工作才能生成不会被立即拒绝的区块。以下是轻客户端版本：
+外层使用双重 SHA-3，带来一种「零数据、近乎即时」的预验证：只需检查是否提供了正确的中间值。这层外部工作量证明对 ASIC 很友好、强度也不高，它的存在是为了抬高 DDoS 攻击的门槛——想造出一个不会被立即拒绝的区块，至少得先完成这点工作。轻客户端版本如下：
 
 ```python
 def quick_hashimoto(seed, dagsize, params, header, nonce):
@@ -213,7 +220,7 @@ def quick_hashimoto(seed, dagsize, params, header, nonce):
 
 ## 挖矿与验证 {#mining-and-verifying}
 
-现在，让我们将所有内容整合到挖矿算法中：
+现在把各部分整合成完整的挖矿算法：
 
 ```python
 def mine(daggerset, params, block):
@@ -230,7 +237,7 @@ def mine(daggerset, params, block):
     return nonce
 ```
 
-以下是验证算法：
+验证算法：
 
 ```python
 def verify(daggerset, params, block, nonce):
@@ -249,55 +256,52 @@ def light_verify(params, header, nonce):
     return result * params["diff"] < 2**256
 ```
 
-此外，请注意 Dagger-Hashimoto 对区块头施加了额外要求：
+另外注意，Dagger-Hashimoto 对区块头有两条额外要求：
 
-- 为了使双层验证起作用，区块头必须同时具有随机数和 SHA-3 之前的中间值
+- 区块头必须同时包含 nonce 和 SHA-3 之前的中间值，双层验证才能起作用
 - 区块头必须在某处存储当前种子集的 SHA-3 哈希
 
 ## 延伸阅读 {#further-reading}
 
-_知道对您有帮助的社区资源吗？编辑本页面并添加它！_
+_知道对你有帮助的社区资源吗？编辑本页面并添加它！_
 
 ## 附录 {#appendix}
 
-如上所述，用于 DAG 生成的随机数生成器 (RNG) 依赖于数论中的一些结果。首先，我们保证作为 `picker` 变量基础的 Lehmer RNG 具有很长的周期。其次，我们证明，如果以 `x ∈ [2,P-2]` 开始，`pow(x,3,P)` 不会将 `x` 映射到 `1` 或 `P-1`。最后，我们证明当 `pow(x,3,P)` 被视为哈希函数时，其碰撞率很低。
+如前所述，DAG 生成所用的随机数生成器（RNG）依赖数论中的一些结论。第一，保证 `picker` 变量背后的 Lehmer RNG 周期足够长；第二，证明从 `x ∈ [2,P-2]` 出发时，`pow(x,3,P)` 不会把 `x` 映射到 `1` 或 `P-1`；第三，证明把 `pow(x,3,P)` 当作哈希函数时，碰撞率很低。
 
 ### Lehmer 随机数生成器 {#lehmer-random-number}
 
-虽然 `produce_dag` 函数不需要生成无偏随机数，但一个潜在的威胁是 `seed**i % P` 只能取少数几个值。这可能会给识别出该模式的矿工带来优势，而未识别出的矿工则处于劣势。
+`produce_dag` 并不要求生成无偏的随机数，但有一个潜在威胁：`seed**i % P` 可能只取少数几个值。看出这一规律的矿工会占便宜，没看出来的则吃亏。
 
-为了避免这种情况，我们求助于数论中的一个结果。[_安全素数 (Safe Prime)_](https://en.wikipedia.org/wiki/Safe_prime) 定义为一个素数 `P`，使得 `(P-1)/2` 也是素数。[乘法群](https://en.wikipedia.org/wiki/Multiplicative_group_of_integers_modulo_n) `ℤ/nℤ` 的成员 `x` 的_阶 (order)_ 定义为满足以下条件的最小 `m`：<pre>xᵐ mod P ≡ 1</pre>
-基于这些定义，我们得出：
+为避免这种情况，我们借用数论中的一个结论。[安全素数（safe prime）](https://en.wikipedia.org/wiki/Safe_prime)指满足「`(P-1)/2` 也是素数」的素数 `P`。[乘法群](https://en.wikipedia.org/wiki/Multiplicative_group_of_integers_modulo_n) `ℤ/nℤ` 中成员 `x` 的_阶（order）_，是满足下式的最小 `m`：`xᵐ mod P ≡ 1`。
 
-> 观察 1。设 `x` 为安全素数 `P` 的乘法群 `ℤ/Pℤ` 的成员。如果 `x mod P ≠ 1 mod P` 且 `x mod P ≠ P-1 mod P`，则 `x` 的阶要么是 `P-1`，要么是 `(P-1)/2`。
+基于这些定义，可以得出：
 
-_证明_。由于 `P` 是安全素数，根据[拉格朗日定理][lagrange]，我们得出 `x` 的阶要么是 `1`、`2`、`(P-1)/2`，要么是 `P-1`。
+> 观察 1：设 `x` 是安全素数 `P` 的乘法群 `ℤ/Pℤ` 的成员。若 `x mod P ≠ 1 mod P` 且 `x mod P ≠ P-1 mod P`，则 `x` 的阶要么是 `P-1`，要么是 `(P-1)/2`。
 
-`x` 的阶不能是 `1`，因为根据费马小定理，我们有：
+_证明_：因为 `P` 是安全素数，由[拉格朗日定理](https://en.wikipedia.org/wiki/Lagrange%27s_theorem_%28group_theory%29)，`x` 的阶只能是 `1`、`2`、`(P-1)/2` 或 `P-1`。
 
-<pre>x<sup>P-1</sup> mod P ≡ 1</pre>
+阶不能是 `1`：根据费马小定理，`x^(P-1) mod P ≡ 1`，因此 `x` 必须是 `ℤ/nℤ` 中唯一的乘法单位元，而我们假设了 `x ≠ 1`，矛盾。
 
-因此 `x` 必须是 `ℤ/nℤ` 的乘法单位元，这是唯一的。由于我们假设 `x ≠ 1`，这是不可能的。
+阶也不能是 `2`，除非 `x = P-1`，否则会与 `P` 是素数的前提矛盾。
 
-除非 `x = P-1`，否则 `x` 的阶不能是 `2`，因为这会违反 `P` 是素数的前提。
+由上述命题可知，迭代 `(picker * init) % P` 的循环长度至少为 `(P-1)/2`：我们选的 `P` 是接近 2 的高次幂的安全素数，而 `init` 落在区间 `[2,2**256+1]` 内。以 `P` 的量级，完全不必担心模幂运算出现循环。
 
-从上述命题中，我们可以认识到迭代 `(picker * init) % P` 的循环长度至少为 `(P-1)/2`。这是因为我们选择 `P` 作为一个近似等于 2 的较高次幂的安全素数，并且 `init` 在区间 `[2,2**256+1]` 内。考虑到 `P` 的量级，我们绝不应期望模幂运算会出现循环。
+给 DAG 第一个单元格（变量 `init`）赋值时，我们计算 `pow(sha3(seed) + 2, 3, P)`。乍看之下，这并不能保证结果既不是 `1` 也不是 `P-1`。但由于 `P` 是安全素数，观察 1 还有一个推论，提供了额外保证：
 
-当我们分配 DAG 中的第一个单元格（标记为 `init` 的变量）时，我们计算 `pow(sha3(seed) + 2, 3, P)`。乍一看，这并不能保证结果既不是 `1` 也不是 `P-1`。然而，由于 `P-1` 是安全素数，我们有以下额外保证，这是观察 1 的推论：
-
-> 观察 2。设 `x` 为安全素数 `P` 的乘法群 `ℤ/Pℤ` 的成员，并设 `w` 为自然数。如果 `x mod P ≠ 1 mod P` 且 `x mod P ≠ P-1 mod P`，以及 `w mod P ≠ P-1 mod P` 且 `w mod P ≠ 0 mod P`，则 `xʷ mod P ≠ 1 mod P` 且 `xʷ mod P ≠ P-1 mod P`
+> 观察 2：设 `x` 是安全素数 `P` 的乘法群 `ℤ/Pℤ` 的成员，`w` 为自然数。若 `x mod P ≠ 1 mod P` 且 `x mod P ≠ P-1 mod P`，以及 `w mod P ≠ P-1 mod P` 且 `w mod P ≠ 0 mod P`，则 `xʷ mod P ≠ 1 mod P` 且 `xʷ mod P ≠ P-1 mod P`。
 
 ### 模幂运算作为哈希函数 {#modular-exponentiation}
 
-对于 `P` 和 `w` 的某些值，函数 `pow(x, w, P)` 可能会有许多碰撞。例如，`pow(x,9,19)` 只能取值 `{1,18}`。
+对某些 `P` 和 `w` 的取值，`pow(x, w, P)` 可能碰撞严重。例如 `pow(x,9,19)` 只能取 `{1,18}` 两个值。
 
-鉴于 `P` 是素数，可以使用以下结果为模幂哈希函数选择合适的 `w`：
+既然 `P` 是素数，就可以用下面的结论为模幂哈希挑选合适的 `w`：
 
-> 观察 3。设 `P` 为素数；`w` 和 `P-1` 互素，当且仅当对于 `ℤ/Pℤ` 中的所有 `a` 和 `b`：<center>`aʷ mod P ≡ bʷ mod P` 当且仅当 `a mod P ≡ b mod P`</center>
+> 观察 3：设 `P` 为素数。`w` 与 `P-1` 互素，当且仅当对 `ℤ/Pℤ` 中所有 `a`、`b`：`aʷ mod P ≡ bʷ mod P` 当且仅当 `a mod P ≡ b mod P`。
 
-因此，鉴于 `P` 是素数且 `w` 与 `P-1` 互素，我们得出 `|{pow(x, w, P) : x ∈ ℤ}| = P`，这意味着该哈希函数具有尽可能低的碰撞率。
+因此，只要 `P` 是素数且 `w` 与 `P-1` 互素，就有 `|{pow(x, w, P) : x ∈ ℤ}| = P`——这个哈希函数的碰撞率低到了极限。
 
-在我们选择的 `P` 为安全素数的特殊情况下，`P-1` 只有因子 1、2、`(P-1)/2` 和 `P-1`。由于 `P` > 7，我们知道 3 与 `P-1` 互素，因此 `w=3` 满足上述命题。
+在我们选定 `P` 为安全素数的特殊情况下，`P-1` 的因子只有 1、2、`(P-1)/2` 和 `P-1`。由于 `P` > 7，3 与 `P-1` 互素，所以 `w=3` 满足上述命题。
 
 ## 更高效的基于缓存的评估算法 {#cache-based-evaluation}
 
