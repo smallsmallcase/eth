@@ -1,0 +1,9 @@
+# Obsidian 工作区配置与插件（4.7MB 二进制，且 workspace.json 每次打开都变动）
+.obsidian/
+
+# vault-operator 插件的缓存、日志、临时任务目录与检查点（含嵌套 git 仓库）
+.vault-operator/
+
+# 系统文件
+.DS_Store
+.trash/

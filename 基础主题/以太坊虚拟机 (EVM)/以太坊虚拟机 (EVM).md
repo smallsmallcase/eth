@@ -14,7 +14,8 @@ lang: zh
 
 ## 前提条件 {#prerequisites}
 
-需要了解[字节](https://wikipedia.org/wiki/Byte)、[内存](https://wikipedia.org/wiki/Computer_memory)、[堆栈](<https://wikipedia.org/wiki/Stack_(abstract_data_type)>)等计算机基础概念；熟悉[哈希函数](https://wikipedia.org/wiki/Cryptographic_hash_function)和[默克尔树](https://wikipedia.org/wiki/Merkle_tree)会读得更顺。
+> [!默克尔树，后面再详细研究]
+> 需要了解[字节](https://wikipedia.org/wiki/Byte)、[内存](https://wikipedia.org/wiki/Computer_memory)、[堆栈](<https://wikipedia.org/wiki/Stack_(abstract_data_type)>)等计算机基础概念；熟悉[哈希函数](https://wikipedia.org/wiki/Cryptographic_hash_function)和[默克尔树](https://wikipedia.org/wiki/Merkle_tree)会读得更顺。
 
 ## 从账本到状态机 {#from-ledger-to-state-machine}
 
