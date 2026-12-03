@@ -1,9 +1,27 @@
-# Obsidian 工作区配置与插件（4.7MB 二进制，且 workspace.json 每次打开都变动）
-.obsidian/
+# ── Obsidian：工作区状态 ──────────────────────────────────
+# 每次打开 vault 都会变动，跨设备同步只会制造无意义的 diff 与冲突
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
 
-# vault-operator 插件的缓存、日志、临时任务目录与检查点（含嵌套 git 仓库）
+# ── Obsidian：第三方插件的编译产物 ────────────────────────
+# 可按同目录 manifest.json 的版本号重新获取（当前 vault-operator v3.8.3）。
+# 入库会让每次插件更新都往 git 历史里永久压 4MB+，且历史无法轻易清除。
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/styles.css
+
+# ── Obsidian：插件设置（含凭证，禁止入库）─────────────────
+# 插件的 data.json 会保存 API key、OAuth access/refresh token 等凭证。
+# 这些字段平时为空、启用后才装入真实令牌，因此很容易在毫无察觉的情况下
+# 被 push 出去；而 git 历史一旦写入就无法轻易清除。
+# 仓库虽为私有，但日后可能转公开、加协作者或被 fork，故一律排除。
+# 需要备份插件设置时，请手工导出到仓库之外。
+.obsidian/plugins/*/data.json
+
+# ── vault-operator 插件运行时 ─────────────────────────────
+# 缓存、日志、临时任务目录与检查点（含嵌套 git 仓库），非 vault 内容
 .vault-operator/
 
-# 系统文件
+# ── 系统文件 ──────────────────────────────────────────────
 .DS_Store
 .trash/
