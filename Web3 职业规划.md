@@ -129,7 +129,7 @@ B 不是放弃 Web3。路径 B 期间，公开作品、英语、开源贡献全�
 
 **智能合约/DeFi 开发。** 供给过剩；是写业务逻辑不是写系统，你 6 年分布式经验几乎用不上；熊市第一批被裁。但必须懂——能读、能用 Foundry 写并测一个 ERC-20，这是行业通用语言、面试必问。投入一到两个月封顶。
 
-**审计竞赛当副业。** 听起来"不受地域限制、不需雇主、可匿名"，但前两条里有一条站不住：平台要发奖金就得处理 OFAC 合规，普遍有 KYC 和辖区核验，"匿名"最多是对同行匿名；奖金结算又落回收款风险。更关键的是在每周 8–12 小时的预算下，一条要一两年高强度练习、还和主线抢同一种时间的支线是分流器不是加速器，而且 Code4rena 名次对清结算后端岗位几乎没有信号价值。安全资料保留为风险素养（第四节），不作为收入路径。
+**审计竞赛当副业。** 听起来"不受地域限制、不需雇主、可匿名"，但前两条里有一条站不住：平台要发奖金就得处理 OFAC 合规，普遍有 KYC 和辖区核验，"匿名"最多是对同行匿名；奖金结算又落回收款风险。更关键的是在每周 8–12 小时的预算下，一条要一两年高强度练习、还和主线抢同一种时间的支线是分流器不是加速器，而且 Code4rena 名次对清结算后端岗位几乎没有信号价值。安全资料保留为风险素养（见 3.2 的 SlowMist 与 Rekt），不作为收入路径。
 
 **MEV 研究、ZK、DePIN/GameFi/AI×Crypto。** 前两者门槛和转型成本太高（18–36 个月），后者叙事驱动、初创居多、发薪不稳定，都不适合作为第一份 Web3 工作。
 
@@ -139,13 +139,35 @@ B 不是放弃 Web3。路径 B 期间，公开作品、英语、开源贡献全�
 
 ---
 
-## 三、要准备什么
+## 三、要准备什么（含资料与链接）
 
-### 语言
+每一项都按「为什么 → 怎么做 → 读什么」组织，资料链接直接附在对应的小节里，不用跳到别处找。
 
-Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付公司大量用，从 Java 迁移最平滑。但"能写"到"能过面试"隔着 goroutine/channel 与 select、context 取消传播、data race 与 `-race`、pprof/trace、Go 内存模型——这些正是 Java 转 Go 最容易翻车、也是面试核心考点，资料见第四节。Rust 其次，上限最高（Reth、Solana、高性能撮合），但 Reth 是 tokio 重度异步项目，只读完 The Rust Book 提不了 PR，必须补 async 和并发。Java 别丢，是最低成本入场券。Solidity 必修非主线，封顶两个月。TypeScript 顺带，写工具够用。
+推荐度：★★★★★ 必读，★★★★ 强烈推荐，★★★ 推荐，★★ 可选。94 个外链在 2026-12-07 用真实浏览器逐条打开核验，全部可达（`congress.gov` 有人机校验，浏览器能过）。核验链接别只信命令行：本机 curl 会因 DNS 污染给出假失败，`blockscout.com` 就被解析到 Facebook 的 IP 段。三个域名已失效、不要再访问：`ethfans.org`（被抢注，跳转无关网站）、`course.rs`（跳转 beatai.org 后 404）、`glenbrookllc.com`（域名废弃，2018 年起挂在出售页，Glenbrook 现用 `glenbrook.com`）；中文社区用登链、中文 Rust 用官方中译本。
 
-### 领域知识：本仓库怎么读
+### 3.1 语言与系统能力
+
+Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付公司大量用，从 Java 迁移最平滑。但"能写"到"能过面试"隔着 goroutine/channel 与 select、context 取消传播、data race 与 `-race`、pprof/trace、Go 内存模型——这些正是 Java 转 Go 最容易翻车、也是面试核心考点，资料见下表。Rust 其次，上限最高（Reth、Solana、高性能撮合），但 Reth 是 tokio 重度异步项目，只读完 The Rust Book 提不了 PR，必须补 async 和并发。Java 别丢，是最低成本入场券。Solidity 必修非主线，封顶两个月。TypeScript 顺带，写工具够用。
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| 《数据密集型应用系统设计》DDIA | ★★★★★ | [dataintensive.net](https://dataintensive.net) | 用 Web3 视角重读，把每章映射到链上系统，是极好的博客素材 |
+| LMAX Disruptor 论文（2011） | ★★★★★ | [lmax-exchange.github.io/disruptor](https://lmax-exchange.github.io/disruptor/disruptor.html) | 低延迟交易系统经典，撮合方向必读；搭配下面两条现代来源 |
+| Mechanical Sympathy | ★★★★ | [mechanical-sympathy.blogspot.com](https://mechanical-sympathy.blogspot.com) | Disruptor 作者的后续思考，JVM/硬件层低延迟 |
+| Aeron | ★★★ | [github.com/aeron-io/aeron](https://github.com/aeron-io/aeron) | Disruptor 思想的现代工程化落地 |
+| Kafka 文档 | ★★★★ | [kafka.apache.org/documentation](https://kafka.apache.org/documentation/) | Web3 基础设施与合规工具商的默认消息层 |
+| A Tour of Go | ★★★★★ | [go.dev/tour](https://go.dev/tour/) | Java 背景一两天过完 |
+| Effective Go | ★★★★★ | [go.dev/doc/effective_go](https://go.dev/doc/effective_go) | 专治 Java 味的 Go |
+| 《100 Go Mistakes》 | ★★★★★ | [100go.co](https://100go.co) | 并发/context/性能陷阱，Java 转 Go 必读 |
+| Go Memory Model | ★★★★★ | [go.dev/ref/mem](https://go.dev/ref/mem) | 面试核心考点，也是索引器做对并发的前提 |
+| Go 博客 profiling | ★★★★ | [go.dev/blog/pprof](https://go.dev/blog/pprof) | 把你的性能优化经验迁到 Go 工具链 |
+| Learn Go with Tests | ★★★ | [quii.gitbook.io/learn-go-with-tests](https://quii.gitbook.io/learn-go-with-tests) | TDD 学 Go，工程习惯正 |
+| tokio tutorial | ★★★★★ | [tokio.rs/tokio/tutorial](https://tokio.rs/tokio/tutorial) | 不读这个给 Reth 提 PR 不现实 |
+| The Rust Book | ★★★★ | [doc.rust-lang.org/book](https://doc.rust-lang.org/book/) | 官方教程 |
+| 《Rust 程序设计语言》中译 | ★★★ | [kaisery.github.io/trpl-zh-cn](https://kaisery.github.io/trpl-zh-cn/) | 官方中译，与英文原版对照对齐术语 |
+| 《Rust Atomics and Locks》 | ★★★ | [mara.nl/atomics](https://mara.nl/atomics/) | 免费，Rust 并发模型，读 Reth 的前置 |
+
+### 3.2 以太坊基础与本仓库
 
 这个仓库是 ethereum.org 中文开发者文档的镜像，一百来篇，本质是**参考手册不是教程**。按目录顺序通读要花掉几个月，而且大半内容与你的目标无关。下面这份优先级清单回答的是另一个问题：在每周 8–12 小时的预算里，哪些篇目会改变面试结果，哪些是纯消耗。
 
@@ -177,7 +199,7 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 
 验收：
 
-1. 解释链重组为什么会让索引器写出脏数据，你的项目用什么机制防住——这正好是上面第 3 个作品的核心考点
+1. 解释链重组为什么会让索引器写出脏数据，你的项目用什么机制防住——这正是 3.5 第 2 个作品的核心考点
 2. 解释"查某地址在 100 万个区块前的余额"为什么慢，归档节点和索引器各自怎么解决
 3. 在 Erigon 或 Reth 里找到 staged-sync 的对应代码，说清它在做什么
 
@@ -192,21 +214,114 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 
 **跳过**：设计基础（UX）、非目标语言（Delphi/Dart/Elixir/Ruby/.NET/Python）、ERC-721/1155（NFT）、PoW 全部尤其 Ethash（已被 PoS 取代，知道历史和"内存困难"思想即可）、形式化验证与命名合约。省下的是几十小时。
 
-**仓库之外要补**：这个仓库只讲以太坊本身，不讲你要进的那个行业。DeFi 机制（AMM、借贷、清算）、稳定币三种模型与失败案例、ERC-4337/6551、监管（GENIUS Act、MiCA、HKMA、MAS）、传统清算（SWIFT、ISO 20022、T+0/T+2、代理行）、合规工程（KYC/AML、Travel Rule、制裁筛查），资料都在第四节。其中传统清结算的纵深业余补不出来——没做过对账、没处理过差错、没对接过代理行，面试一问就露。这正是推荐路径 B 的核心理由。
+本仓库之外的配套资料：
 
-### 公开作品：投入占比最大
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| 本仓库（ethereum.org 中文镜像） | ★★★★★ | [目录](<目录.md>) | 最正确的起点，按上面 P0/P1/P2 的优先级读，不要顺目录通读 |
+| 《精通以太坊》（开源书） | ★★★★★ | [ethereumbook](https://github.com/ethereumbook/ethereumbook) | 最系统的以太坊技术书，有中文版。官网偏概念、本书偏实现 |
+| Eth2 Book | ★★★★★ | [eth2book.info](https://eth2book.info) | 共识层最权威的技术书，按 fork 分版，读最新版 |
+| EVM Codes | ★★★★ | [evm.codes](https://www.evm.codes) | 操作码的 Gas/堆栈/内存交互速查，比仓库里的操作码表好用 |
+| consensus-specs | ★★★ | [github.com/ethereum/consensus-specs](https://github.com/ethereum/consensus-specs) | 共识层规范，配合 Eth2 Book |
+| EIPs | ★★★ | [eips.ethereum.org](https://eips.ethereum.org) · [github.com/ethereum/EIPs](https://github.com/ethereum/EIPs) | ERC-20/4337/6551 原文 |
+| Vitalik 博客 | ★★★★ | [vitalik.eth.limo](https://vitalik.eth.limo) | 协议演进的第一手思考 |
+| Paradigm Writing | ★★★★ | [paradigm.xyz/writing](https://www.paradigm.xyz/writing) | 技术型 VC 的研究，MEV/共识/密码学质量高 |
+| Cyfrin Updraft（免费课） | ★★★★★ | [updraft.cyfrin.io](https://updraft.cyfrin.io) | Foundry 全流程，只看一个课就看这个 |
+| Foundry Book | ★★★★★ | [getfoundry.sh](https://www.getfoundry.sh/) | 新合约项目主流工具链，必须熟练 |
+| Solidity 官方文档 | ★★★★ | [docs.soliditylang.org](https://docs.soliditylang.org/en/latest/) | 重点读 Common Patterns 和 Security Considerations 两章 |
+| SlowMist 被黑档案（中文） | ★★★★★ | [hacked.slowmist.io](https://hacked.slowmist.io) | 读事故复盘是理解链上资金风险最快的方式 |
+| Rekt News | ★★★★★ | [rekt.news/zh](https://rekt.news/zh) | 历史攻击深度复盘，有中文版 |
+| Damn Vulnerable DeFi | ★★★★ | [damnvulnerabledefi.xyz](https://www.damnvulnerabledefi.xyz) | DeFi 漏洞练习，做三五题建立直觉即可 |
+| 登链社区 | ★★★★★ | [learnblockchain.cn](https://learnblockchain.cn) | 中文最全的区块链开发者社区 |
+| WTF Academy | ★★★★ | [wtf.academy](https://www.wtf.academy) | 中文最系统的 Solidity 免费教程 |
+
+### 3.3 支付、清结算与监管（主攻方向的领域知识）
+
+这是主攻方向的领域知识，也是本仓库完全不覆盖的部分——它只讲以太坊本身，不讲你要进的那个行业。要补的是：DeFi 机制（AMM、借贷、清算）、稳定币三种模型与失败案例、ERC-4337/6551、监管（GENIUS Act、MiCA、HKMA、MAS）、传统清算（SWIFT、ISO 20022、T+0/T+2、代理行）、合规工程（KYC/AML、Travel Rule、制裁筛查）。
+
+其中传统清结算的纵深业余补不出来——没做过对账、没处理过差错、没对接过代理行，面试一问就露。这正是第二节推荐路径 B 的核心理由：这部分能力只能在工作里长出来，读文档读不出来。
+
+**支付与清结算**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| 《Payments Systems in the U.S.》（书） | ★★★★★ | [glenbrook.com](https://glenbrook.com/product/payments-systems-in-the-us-a-guide-for-the-payments-professionals/) | 支付清结算的标准入门书，讲清 ACH/卡/电汇/清算所怎么运作。你要做链上版本的这些，不懂原版讲不出对比 |
+| ISO 20022（标准） | ★★★★★ | [iso20022.org](https://www.iso20022.org) | 链上结算要对接的报文标准。看懂 pacs/pain 报文族，面试就能把链上结算 vs 传统清算讲透，多数候选人讲不出 |
+| SWIFT ISO 20022 迁移 | ★★★★ | [swift.com/standards/iso-20022](https://www.swift.com/standards/iso-20022) | 传统跨境汇款的现状与痛点，反衬稳定币结算的价值 |
+| BIS CPMI / FSB 跨境支付路线图 | ★★★★ | [bis.org](https://www.bis.org) · [fsb.org](https://www.fsb.org) | "为什么稳定币被严肃对待"的官方叙事。深链已改版，进站搜 CPMI 或 cross-border payments roadmap |
+| Circle Transparency（USDC 月度 attestation） | ★★★★★ | [circle.com/transparency](https://www.circle.com/transparency) | 储备金对账的真实工程与审计形态，比 API 文档有用十倍。做对账 demo 前先看它 |
+| Circle 开发者文档 | ★★★★ | [developers.circle.com](https://developers.circle.com) | 发行方怎么把 Mint/Burn/Transfer 包装成企业接口 |
+| Paxos Attestations | ★★★★ | [paxos.com](https://paxos.com) | 与 Circle 对照，看不同发行方的储备金披露差异 |
+| BVNK 文档 | ★★★★ | [docs.bvnk.com](https://docs.bvnk.com) | 跨境支付公司怎么把链上结算包装成企业 API，就是你要做的事 |
+| Stripe Stablecoins 文档 | ★★★ | [docs.stripe.com/stablecoins](https://docs.stripe.com/stablecoins) | 传统支付巨头收购 Bridge 后如何集成稳定币，文档已从 crypto 改名 stablecoins |
+| Zero Hash | ★★★ | [zerohash.com](https://zerohash.com) | 稳定币 BaaS 基础设施，也是路径 B 的目标雇主类型 |
+| Aave 文档 | ★★★★ | [aave.com/docs](https://aave.com/docs) | 借贷与清算机制。清算是资金系统工程，与你背景最贴、面试高频 |
+| Uniswap 文档 + V3 whitepaper | ★★★ | [developers.uniswap.org/docs](https://developers.uniswap.org/docs) | AMM 与集中流动性 |
+| Fireblocks 文档 | ★★★ | [developers.fireblocks.com](https://developers.fireblocks.com/) | 机构托管与 MPC 钱包的工程实践 |
+| Safe 文档 | ★★★ | [docs.safe.global](https://docs.safe.global) | 多签金库事实标准，对账 demo 会用到 |
+
+**监管与合规工程**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| GENIUS Act（美国稳定币法） | ★★★★★ | [congress.gov S.1582](https://www.congress.gov/bill/119th-congress/senate-bill/1582) | 你目标雇主的商业前提：准入与储备金要求。读原文 |
+| 银发〔2021〕237 号 | ★★★★★ | 人民银行官网检索文号 | 你自己风险的定性来源，第一节红线全部出自它 |
+| ESMA — MiCA | ★★★★ | [esma.europa.eu](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica) | 欧盟框架，重点 Title III/IV |
+| HKMA 稳定币制度 | ★★★★ | [hkma.gov.hk](https://www.hkma.gov.hk) | 港稳定币条例与牌照名单，也是核雇主牌照真伪的入口 |
+| MAS 稳定币框架 | ★★★★ | [mas.gov.sg/regulation](https://www.mas.gov.sg/regulation) | 新加坡框架，路径 B 的主要落脚点之一 |
+| FinCEN | ★★★ | [fincen.gov](https://www.fincen.gov) | 美国反洗钱监管，Travel Rule 源头 |
+| FATF Travel Rule 指引 | ★★★★ | [fatf-gafi.org](https://www.fatf-gafi.org/en/publications/Fatfrecommendations/update-Recommendation-16-payment-transparency-june-2025.html) | Recommendation 16 就是 Travel Rule 本体，稳定币支付公司的核心合规义务。注意官方域名是 fatf-gafi.org |
+| Notabene 集成文档 | ★★★★ | [devx.notabene.id](https://devx.notabene.id/) | Travel Rule 在 API 层长什么样，比政策原文更接近日常工作 |
+| OFAC SDN 名单 | ★★★★ | [ofac.treasury.gov](https://ofac.treasury.gov) | 制裁筛查数据源，合规加密公司都在对接 |
+| Chainalysis | ★★★★ | [chainalysis.com](https://www.chainalysis.com) | 资金流追踪龙头，也是第一梯队雇主。读它的公开文档就是在备它的面试 |
+| TRM Labs | ★★★★ | [trmlabs.com](https://www.trmlabs.com) | 同上，风险情报与合规 |
+| Elliptic | ★★★ | [elliptic.co](https://www.elliptic.co) | 同上，伦敦团队，对 APAC 相对友好 |
+
+### 3.4 协议客户端与开源贡献
+
+走第二节那条辅线才需要深读。顺序建议：先用 Erigon 理解 staged-sync 的整体架构（Go，对后端最易读），再按第二节的数据判据选一个 review 带宽充裕的仓库提 PR。读 Reth 之前必须先补完 3.1 里的 tokio 与 Rust 并发，否则读不动。
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| Erigon（Go） | ★★★★★ | [github.com/erigontech/erigon](https://github.com/erigontech/erigon) | 精读首选，staged-sync 对后端最易读；但不适合作第一个 PR 目标 |
+| Reth（Rust） | ★★★★★ | [github.com/paradigmxyz/reth](https://github.com/paradigmxyz/reth) | 代码质量最高、贡献生态活跃；先补 Rust async 再读 |
+| Lighthouse（Rust） | ★★★★ | [github.com/sigp/lighthouse](https://github.com/sigp/lighthouse) | 新人入口最明确：11 个 good first issue + CONTRIBUTING.md |
+| go-ethereum | ★★★★ | [github.com/ethereum/go-ethereum](https://github.com/ethereum/go-ethereum) | 生态基石，多数 Go 工具底层 |
+| Nethermind | ★★★ | [nethermind.io](https://www.nethermind.io) | C# 客户端，有贡献者文档，也是潜在雇主 |
+| Prysm 文档 | ★★★ | [prysm.offchainlabs.com/docs](https://prysm.offchainlabs.com/docs/) | Go 共识客户端，文档清晰 |
+| alloy（Rust 库） | ★★★ | [github.com/alloy-rs/alloy](https://github.com/alloy-rs/alloy) | ethers-rs 已进维护模式，新项目用 alloy |
+| viem（TS 库） | ★★★ | [viem.sh](https://viem.sh) | TS 新项目主流选择，写工具用它 |
+
+### 3.5 公开作品
 
 按这个顺序做：
 
 1. **稳定币对账/清算 demo。** 从发行方视角做储备金对账、多签金库、出入金流水对账、差错处理与幂等。验收是面试能现场演示、能讲清和真实发行方 attestation 的对应关系。这才是 JD 直接命中的证据。
-2. **链上数据索引器。** 但"写一个索引器"在 Web3 作品集里基本等同 todo-list，是新手教程的默认终点。先读第四节的对标项目（Ponder、Envio、Goldsky、Subsquid、The Graph），搞清 reorg 处理/背压/断点续传里哪些已被解决、哪些还有空间。然后把它定义成有真实使用者的数据集，比如某发行方全链 USDC/USDT 转账与储备金变动、公开每日更新可查询。验收是"有外部使用者或下游引用"，不是"代码写完了"。
+2. **链上数据索引器。** 但"写一个索引器"在 Web3 作品集里基本等同 todo-list，是新手教程的默认终点。先读下表的对标项目（Ponder、Envio、Goldsky、Subsquid、The Graph），搞清 reorg 处理/背压/断点续传里哪些已被解决、哪些还有空间。然后把它定义成有真实使用者的数据集，比如某发行方全链 USDC/USDT 转账与储备金变动、公开每日更新可查询。验收是"有外部使用者或下游引用"，不是"代码写完了"。
 3. **上游 PR。** 至少一个被合并，仓库按第二节判据选。
 
 博客写中文也写英文，英文价值远高于中文。但有一条法律红线：**只写通用工程原理和你自己项目的实现，不写任何前雇主的架构、数据、故障或流程细节。** 写阿里内部的分库分表方案、幂等实现、双 11 容量数据、故障复盘，可能违反保密协议构成商业秘密泄露，而你正准备靠这些博客去面试潜在竞争者。安全选题例如：为链上索引器设计 reorg 安全的一致性模型；用金融对账的思路做稳定币储备金证明；链上结算 vs SWIFT（只写公开标准）；一个 Java 后端读 Rust 客户端的记录。
 
-黑客松选 ETHGlobal 线上赛和 Scroll/Arbitrum/Base 生态赛，最适合在职参加。Grant 看 Ethereum Foundation ESP、Arbitrum、Scroll，既是收入也是背书。
+黑客松有两条互不相干的渠道，别混。**ETHGlobal 线上赛**（官网标 Async Hackathon）一年约四场，每场 8–13 天全程异步，Apply to Attend 制。2026 年的四场是 HackMoney（1/30–2/11）、Open Agents（4/24–5/6）、ETHOnline（9/4–9/16）、Agentic Markets（12/3–12/10）；upcoming 里不挂下一场就得主动盯日历，大致一季度一次。按每周 8–12 小时的预算，两周异步赛吃得下，不需要请假。IRL 场次在戛纳、纽约、东京、里斯本，签证加请假对兼顾家庭不划算，只有东京勉强可考虑。**L2 生态赛不在 ETHGlobal**：2026 年两场线上赛的赞助商是 The Graph、Hedera、Arc、World、1inch、ENS、Uniswap、Ledger、Privy、Chainlink，没有 Scroll/Arbitrum/Base——这三家各自办自己的 builder 计划，要投得去它们官网。
 
-### 简历怎么翻译
+2026 年 ETHGlobal 改了规则，"your project doesn't have to start at zero"，新增 Extend Open Source 赛道，允许带自己维护的仓库、或扩展已有开源项目参赛。这意味着上面第 2、3 个作品能直接当参赛作品，不必为比赛另做一个玩具；但该规则目前只在 Agentic Markets 一场宣布过，每场报名前先去 Rules 页确认。选题挑赞助商里做标准与数据基础设施的那条：The Graph 的 Best Use of Composable or Standardized Graph Products 明确写了"为新兴标准贡献可复用 Substreams 模块也算"，与作品 2 是同一件事，而 agent 类主题赛道人满为患。
+
+Grant 看 Ethereum Foundation ESP（滚动申请，不是年度一轮）、Arbitrum、Scroll 生态资助，背书价值远大于钱。但奖金和 grant 普遍以 USDC 打到需验证的钱包——ETHOnline 2026 Finalist 就是每人 1000 USDC，这正是第一节的收款红线。申请前先问能否法币电汇；不能就把这笔钱当留在海外钱包的信用资产，别为几千美元去趟 OTC。评委名单是另一份回报：ETHGlobal 各场评委来自 The Graph、Hedera、Uniswap、ENS、Chainlink、Ledger、Privy、BuidlGuidl，这些人就是"混社区→被内推"里该混熟的对象，也印证 3.9 的触达方式。
+
+做第 2 个作品之前先读对标，搞清哪些已经被解决：
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| The Graph 文档 | ★★★★ | [thegraph.com/docs](https://thegraph.com/docs/en/) | 最成熟的去中心化索引，schema/subgraph 是行业参照系 |
+| Ponder | ★★★★ | [ponder.sh](https://ponder.sh) | 代码量小可读性高，最适合精读 reorg 处理 |
+| Envio HyperIndex | ★★★ | [envio.dev](https://envio.dev) | 高性能索引，看设计取舍 |
+| Goldsky / Substreams | ★★★ | [goldsky.com](https://goldsky.com) | 流式索引与并行处理 |
+| Subsquid / SQD | ★★★ | [sqd.dev](https://sqd.dev/) | 与 Ponder 对比架构 |
+| Blockscout | ★★★ | [blockscout.com](https://www.blockscout.com) | 开源浏览器全栈，看索引+API+前端如何组织 |
+| Otterscan | ★★ | [otterscan.io](https://otterscan.io) | 跑在 Erigon 上的轻量浏览器，与精读路线衔接 |
+| ETHGlobal | ★★★★ | [ethglobal.com/events](https://ethglobal.com/events) | Async Hackathon 一年约四场、每场 8–13 天异步，最适合在职；IRL 场次签证成本高。2026 起允许带现成仓库参赛 |
+
+### 3.6 简历怎么翻译
 
 | 你有的 | Web3 语境 |
 | --- | --- |
@@ -219,29 +334,60 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 
 别写"负责交易链路开发"，写"设计并落地日均 X 亿笔订单的状态机与幂等方案，峰值 X QPS 下 P99 < X ms，资金差错率 0"。关键词对齐 JD：资金安全、一致性、对账、峰值容量、稳定性、风控。另外准备一份英文简历和 LinkedIn 英文 profile——最后半年的全部内容就是英文求职。
 
-### 英语
+### 3.7 英语
 
-立刻把技术资料、文档、IDE、系统语言切成英文。每天 30 分钟英文技术播客加影子跟读（清单在第四节）。在 Discord/GitHub 上用英文提问讨论，这是最有效的练习，顺便完成开源身份积累。一对一口语陪练每周两三次，专练技术面试场景：自我介绍、项目讲解、系统设计讨论，录音回听。面试前做模拟面试。听说确实弱就先投华人系持牌机构——那不是退路，是第一梯队。
+立刻把技术资料、文档、IDE、系统语言切成英文。每天 30 分钟英文技术播客加影子跟读（清单见下表）。在 Discord/GitHub 上用英文提问讨论，这是最有效的练习，顺便完成开源身份积累。一对一口语陪练每周两三次，专练技术面试场景：自我介绍、项目讲解、系统设计讨论，录音回听。面试前做模拟面试。听说确实弱就先投华人系持牌机构——那不是退路，是第一梯队。
 
-### 面试
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| Odd Lots（Bloomberg 播客） | ★★★★★ | [bloomberg.com/oddlots](https://www.bloomberg.com/oddlots) | 传统金融/支付视角，你听得懂清结算所以能听懂别人听不懂的部分 |
+| Go Time（播客） | ★★★★★ | [changelog.com/gotime](https://changelog.com/gotime) | 边练英语边补 Go |
+| Software Engineering Daily | ★★★★ | [softwareengineeringdaily.com](https://softwareengineeringdaily.com) | 语速适中，适合影子跟读起步 |
+| Bankless | ★★★★ | [bankless.com](https://www.bankless.com) | 听懂英文社区的共同语境 |
+| Unchained | ★★★ | [unchainedcrypto.com/podcasts](https://unchainedcrypto.com/podcasts/) | 行业人物访谈，语速清晰 |
+| italki | ★★★★ | [italki.com](https://www.italki.com) | 一对一，专练技术面试场景 |
+
+### 3.8 面试
 
 你的缺口很具体：6 年没参加过外部面试（阿里内部晋升不考算法）、英文技术表达、Web3 特有的面试形态。算法用 Go 刷 NeetCode 150，同时练语言。系统设计你有实战，缺的是用英文按框架讲清楚。很多 Web3 岗位是 take-home 加代码走查而不是白板：给一段合约找问题、给一个 indexer 修 reorg bug、给一个对账脚本补幂等——后两种恰好复用你的两个项目，这是把项目做扎实的第二重回报。
 
-### 筛雇主：硬条件 + 尽调
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| NeetCode 150 | ★★★★★ | [neetcode.io](https://neetcode.io) | 用 Go 实现，恢复算法手感同时练语言 |
+| System Design Primer | ★★★★★ | [github.com/donnemartin/system-design-primer](https://github.com/donnemartin/system-design-primer) | 补"用英文按框架讲清楚"的表达 |
+| Hello Interview | ★★★★ | [hellointerview.com](https://www.hellointerview.com) | 系统设计专项，贴近真实面试 |
+| interviewing.io | ★★★★ | [interviewing.io](https://interviewing.io) | 真人匿名模拟面试加反馈，比刷题更能定位问题 |
+
+### 3.9 筛雇主：硬条件、尽调与触达
 
 硬条件，不满足直接放弃：是否雇佣大陆居民（contractor 还是 EOR）；时区 overlap 窗口（美东=北京 21:00–01:00，欧洲=15:00–23:00，这是每天的成本且入职后无法谈判）；是否要求到岗；团队日常 IM 是什么、你的网络能否稳定接入；有没有 on-call 及响应时限；业务是否碰境内（直接问"有没有面向中国大陆用户的业务"，正规公司会明确回答）。
 
 接 offer 前逐条过：注册主体在哪个辖区、是否持牌（用 HKMA/MAS 官方入口核真伪）；融资轮次和投资方，只接受知名 VC 背书或已盈利的，种子轮加匿名团队是高风险；团队是否实名、创始人历史可否查证；薪资是法币还是 token 计价、token 占比与 vesting；发薪主体与方式（决定整条合规路径能否走通，接 offer 前确认）；试用期是否有偿（无偿试用加"先做个项目看看"是常见剥削）；合同适用法律；有无"先充值/买 token/垫付"环节（有则 100% 骗局）；Glassdoor/Blind/华人 TG 搜负面；用 DefiLlama 查 TVL、Dune 查链上活跃度。
 
-### 问税务师/律师的清单
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| Electric Capital Developer Report | ★★★★★ | [developerreport.com](https://www.developerreport.com) | 判断行业开发者规模与流向的硬数据，每年一份 |
+| DefiLlama | ★★★★★ | [defillama.com](https://defillama.com) | TVL/稳定币供应量/链活跃度，判断赛道热度也是筛雇主工具 |
+| a16z State of Crypto（原 a16z crypto，现 a16z Frontier） | ★★★★ | [a16zfrontier.com](https://a16zfrontier.com/posts/article/state-of-crypto-report-2025/) | 行业结构与趋势，每年更新读最新版 |
+| Dune | ★★★★ | [dune.com](https://dune.com) | SQL 查链上数据，公开 dashboard 可放简历 |
+| CryptoJobs | ★★★★★ | [cryptocurrencyjobs.co](https://cryptocurrencyjobs.co) | 覆盖面广，可按 remote/engineering 筛 |
+| Web3.career | ★★★★ | [web3.career](https://web3.career) | 远程岗为主带薪资区间 |
+| Remote3 | ★★★★ | [remote3.co](https://remote3.co) | 只做 Web3 远程岗 |
+| LinkedIn | ★★★★★ | [linkedin.com](https://www.linkedin.com) | 交易所/合规/跨境支付公司的主渠道 |
+| Wellfound | ★★★ | [wellfound.com](https://wellfound.com) | 初创为主，能看融资阶段用于尽调 |
+| Deel / Remote | ★★★ | [deel.com](https://www.deel.com) · [remote.com](https://remote.com) | EOR 发薪平台，先确认接不接受加密雇主的中国服务 |
 
-找四大或本土所的跨境税务组、有 VASP 客户经验的律所。这笔钱比任何课程都值。要问：发薪币种如何定性；我是 contractor 还是雇员、合同适用法律；个税口径劳务报酬 vs 经营所得差多少；**社保公积金如何接续**；外汇额度够不够、超额怎么办；要不要个体户或灵活用工平台；token 部分的合规兑现路径（别接受"走 OTC"这个答案）；竞业范围、我现在的准备是否已构成冲突；如何举证业务不面向境内；EOR 对加密雇主的中国服务是否可用。
+触达方式：对目标团队核心开发者在 GitHub/Discord 做有价值的贡献再 DM，协议团队大量岗位不公开发布。择时：Web3 招聘强周期，BTC 上涨后三到六个月扩招，简历要在牛市前准备好。
 
-### 什么时候才离职
+### 3.10 问税务师/律师的清单
+
+找四大或本土所的跨境税务组、有 VASP 客户经验的律所。这笔钱比任何课程都值。要问：发薪币种如何定性；我是 contractor 还是雇员、合同适用法律；个税口径劳务报酬 vs 经营所得差多少；**社保公积金如何接续**；外汇额度够不够、超额怎么办；要不要个体户或灵活用工平台；token 部分的合规兑现路径（别接受"走 OTC"这个答案）；竞业范围、我现在的准备是否已构成冲突；如何举证业务不面向境内；EOR 对加密雇主的中国服务是否可用；黑客松奖金与 grant 以 USDC 打到钱包时如何定性，能否只保留背书不领取、或要求改法币电汇。
+
+### 3.11 什么时候才离职
 
 同时满足才走，缺一条继续等：有书面 offer 且**法币部分独立覆盖家庭全部开支，token 一律按 0 计**；比较口径是扣掉社保、公积金、未归属 RSU、年终后的实得，不是名义总包；硬筛和尽调全过、收款税务路径已实际落地；有至少 12 个月家庭开支的现金储备；GitHub 有至少两个可展示项目（含一个有真实使用者）加一个被合并 PR；英语能独立撑完 45 分钟技术面试；并行试用（如需）已按合法形态安排。
 
-### 24 个月时间表
+### 3.12 24 个月时间表
 
 按每周 8–12 小时可用时间算，是 24 个月不是 18 个月。用分级检查点，未达标就改道：
 
@@ -256,145 +402,6 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 
 ---
 
-## 四、学习资料
-
-推荐度：★★★★★ 必读，★★★★ 强烈推荐，★★★ 推荐，★★ 可选。94 个外链在 2026-12-06 全量复核过，无死链，搬家的站点已换成新地址；其中 17 个在我这边网络不通或拦截自动化请求，都是业内常用站点，用前自己点开确认一次。两个域名已被抢注、不要再访问：`ethfans.org`（跳转无关网站）和 `course.rs`（跳转 beatai.org 后 404），中文社区用登链、中文 Rust 用官方中译本。
-
-### 4.1 支付、清结算与稳定币（主攻）
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| 《Payments Systems in the U.S.》（书） | ★★★★★ | [glenbrookllc.com](https://www.glenbrookllc.com) | 支付清结算的标准入门书，讲清 ACH/卡/电汇/清算所怎么运作。你要做链上版本的这些，不懂原版讲不出对比 |
-| ISO 20022（标准） | ★★★★★ | [iso20022.org](https://www.iso20022.org) | 链上结算要对接的报文标准。看懂 pacs/pain 报文族，面试就能把链上结算 vs 传统清算讲透，多数候选人讲不出 |
-| SWIFT ISO 20022 迁移 | ★★★★ | [swift.com/standards/iso-20022](https://www.swift.com/standards/iso-20022) | 传统跨境汇款的现状与痛点，反衬稳定币结算的价值 |
-| BIS CPMI / FSB 跨境支付路线图 | ★★★★ | [bis.org](https://www.bis.org) · [fsb.org](https://www.fsb.org) | "为什么稳定币被严肃对待"的官方叙事。深链已改版，进站搜 CPMI 或 cross-border payments roadmap |
-| Circle Transparency（USDC 月度 attestation） | ★★★★★ | [circle.com/transparency](https://www.circle.com/transparency) | 储备金对账的真实工程与审计形态，比 API 文档有用十倍。做对账 demo 前先看它 |
-| Circle 开发者文档 | ★★★★ | [developers.circle.com](https://developers.circle.com) | 发行方怎么把 Mint/Burn/Transfer 包装成企业接口 |
-| Paxos Attestations | ★★★★ | [paxos.com](https://paxos.com) | 与 Circle 对照，看不同发行方的储备金披露差异 |
-| BVNK 文档 | ★★★★ | [docs.bvnk.com](https://docs.bvnk.com) | 跨境支付公司怎么把链上结算包装成企业 API，就是你要做的事 |
-| Stripe Stablecoins 文档 | ★★★ | [docs.stripe.com/stablecoins](https://docs.stripe.com/stablecoins) | 传统支付巨头收购 Bridge 后如何集成稳定币，文档已从 crypto 改名 stablecoins |
-| Zero Hash | ★★★ | [zerohash.com](https://zerohash.com) | 稳定币 BaaS 基础设施，也是路径 B 的目标雇主类型 |
-| Aave 文档 | ★★★★ | [docs.aave.com](https://docs.aave.com) | 借贷与清算机制。清算是资金系统工程，与你背景最贴、面试高频 |
-| Uniswap 文档 + V3 whitepaper | ★★★ | [docs.uniswap.org](https://docs.uniswap.org) | AMM 与集中流动性 |
-| Fireblocks 文档 | ★★★ | [developers.fireblocks.com](https://developers.fireblocks.com/) | 机构托管与 MPC 钱包的工程实践 |
-| Safe 文档 | ★★★ | [docs.safe.global](https://docs.safe.global) | 多签金库事实标准，对账 demo 会用到 |
-
-### 4.2 监管与合规工程
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| GENIUS Act（美国稳定币法） | ★★★★★ | [congress.gov S.1582](https://www.congress.gov/bill/119th-congress/senate-bill/1582) | 你目标雇主的商业前提：准入与储备金要求。读原文 |
-| 银发〔2021〕237 号 | ★★★★★ | 人民银行官网检索文号 | 你自己风险的定性来源，第一节红线全部出自它 |
-| ESMA — MiCA | ★★★★ | [esma.europa.eu](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica) | 欧盟框架，重点 Title III/IV |
-| HKMA 稳定币制度 | ★★★★ | [hkma.gov.hk](https://www.hkma.gov.hk) | 港稳定币条例与牌照名单，也是核雇主牌照真伪的入口 |
-| MAS 稳定币框架 | ★★★★ | [mas.gov.sg/regulation](https://www.mas.gov.sg/regulation) | 新加坡框架，路径 B 的主要落脚点之一 |
-| FinCEN | ★★★ | [fincen.gov](https://www.fincen.gov) | 美国反洗钱监管，Travel Rule 源头 |
-| FATF Travel Rule 指引 | ★★★★ | [fatf-gaf.org](https://www.fatf-gaf.org) | 跨境转账信息传递要求，稳定币支付公司的核心合规义务 |
-| Notabene 文档 | ★★★★ | [docs.notabene.id](https://docs.notabene.id) | Travel Rule 在 API 层长什么样，比政策原文更接近日常工作 |
-| OFAC SDN 名单 | ★★★★ | [ofac.treasury.gov](https://ofac.treasury.gov) | 制裁筛查数据源，合规加密公司都在对接 |
-| Chainalysis | ★★★★ | [chainalysis.com](https://www.chainalysis.com) | 资金流追踪龙头，也是第一梯队雇主。读它的公开文档就是在备它的面试 |
-| TRM Labs | ★★★★ | [trmlabs.com](https://www.trmlabs.com) | 同上，风险情报与合规 |
-| Elliptic | ★★★ | [elliptic.co](https://www.elliptic.co) | 同上，伦敦团队，对 APAC 相对友好 |
-
-### 4.3 以太坊与合约基础
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| 本仓库（ethereum.org 中文镜像） | ★★★★★ | [目录](<目录.md>) | 最正确的起点，按第三节优先级读 |
-| 《精通以太坊》（开源书） | ★★★★★ | [ethereumbook](https://github.com/ethereumbook/ethereumbook) | 最系统的以太坊技术书，有中文版。官网偏概念、本书偏实现 |
-| Eth2 Book | ★★★★★ | [eth2book.info](https://eth2book.info) | 共识层最权威的技术书，按 fork 分版，读最新版 |
-| EVM Codes | ★★★★ | [evm.codes](https://www.evm.codes) | 操作码的 Gas/堆栈/内存交互速查，比仓库里的操作码表好用 |
-| consensus-specs | ★★★ | [github.com/ethereum/consensus-specs](https://github.com/ethereum/consensus-specs) | 共识层规范，配合 Eth2 Book |
-| EIPs | ★★★ | [eips.ethereum.org](https://eips.ethereum.org) · [github.com/ethereum/EIPs](https://github.com/ethereum/EIPs) | ERC-20/4337/6551 原文 |
-| Vitalik 博客 | ★★★★ | [vitalik.eth.limo](https://vitalik.eth.limo) | 协议演进的第一手思考 |
-| Paradigm Writing | ★★★★ | [paradigm.xyz/writing](https://www.paradigm.xyz/writing) | 技术型 VC 的研究，MEV/共识/密码学质量高 |
-| Cyfrin Updraft（免费课） | ★★★★★ | [updraft.cyfrin.io](https://updraft.cyfrin.io) | Foundry 全流程，只看一个课就看这个 |
-| Foundry Book | ★★★★★ | [getfoundry.sh](https://www.getfoundry.sh/) | 新合约项目主流工具链，必须熟练 |
-| Solidity 官方文档 | ★★★★ | [docs.soliditylang.org](https://docs.soliditylang.org/en/latest/) | 重点读 Common Patterns 和 Security Considerations 两章 |
-| SlowMist 被黑档案（中文） | ★★★★★ | [hacked.slowmist.io](https://hacked.slowmist.io) | 读事故复盘是理解链上资金风险最快的方式 |
-| Rekt News | ★★★★★ | [rekt.news](https://rekt.news) | 历史攻击深度复盘 |
-| Damn Vulnerable DeFi | ★★★★ | [damnvulnerabledefi.xyz](https://www.damnvulnerabledefi.xyz) | DeFi 漏洞练习，做三五题建立直觉即可 |
-
-### 4.4 协议客户端与开源
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| Erigon（Go） | ★★★★★ | [github.com/erigontech/erigon](https://github.com/erigontech/erigon) | 精读首选，staged-sync 对后端最易读；但不适合作第一个 PR 目标 |
-| Reth（Rust） | ★★★★★ | [github.com/paradigmxyz/reth](https://github.com/paradigmxyz/reth) | 代码质量最高、贡献生态活跃；先补 Rust async 再读 |
-| Lighthouse（Rust） | ★★★★ | [github.com/sigp/lighthouse](https://github.com/sigp/lighthouse) | 新人入口最明确：11 个 good first issue + CONTRIBUTING.md |
-| go-ethereum | ★★★★ | [github.com/ethereum/go-ethereum](https://github.com/ethereum/go-ethereum) | 生态基石，多数 Go 工具底层 |
-| Nethermind | ★★★ | [nethermind.io](https://www.nethermind.io) | C# 客户端，有贡献者文档，也是潜在雇主 |
-| Prysm 文档 | ★★★ | [prysm.offchainlabs.com/docs](https://prysm.offchainlabs.com/docs/) | Go 共识客户端，文档清晰 |
-| alloy（Rust 库） | ★★★ | [github.com/alloy-rs/alloy](https://github.com/alloy-rs/alloy) | ethers-rs 已进维护模式，新项目用 alloy |
-| viem（TS 库） | ★★★ | [viem.sh](https://viem.sh) | TS 新项目主流选择，写工具用它 |
-
-### 4.5 系统与语言
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| 《数据密集型应用系统设计》DDIA | ★★★★★ | [dataintensive.net](https://dataintensive.net) | 用 Web3 视角重读，把每章映射到链上系统，是极好的博客素材 |
-| LMAX Disruptor 论文（2011） | ★★★★★ | [lmax-exchange.github.io/disruptor](https://lmax-exchange.github.io/disruptor/disruptor.html) | 低延迟交易系统经典，撮合方向必读；搭配下面两条现代来源 |
-| Mechanical Sympathy | ★★★★ | [mechanical-sympathy.blogspot.com](https://mechanical-sympathy.blogspot.com) | Disruptor 作者的后续思考，JVM/硬件层低延迟 |
-| Aeron | ★★★ | [github.com/aeron-io/aeron](https://github.com/aeron-io/aeron) | Disruptor 思想的现代工程化落地 |
-| Kafka 文档 | ★★★★ | [kafka.apache.org/documentation](https://kafka.apache.org/documentation/) | Web3 基础设施与合规工具商的默认消息层 |
-| A Tour of Go | ★★★★★ | [go.dev/tour](https://go.dev/tour/) | Java 背景一两天过完 |
-| Effective Go | ★★★★★ | [go.dev/doc/effective_go](https://go.dev/doc/effective_go) | 专治 Java 味的 Go |
-| 《100 Go Mistakes》 | ★★★★★ | [100go.co](https://100go.co) | 并发/context/性能陷阱，Java 转 Go 必读 |
-| Go Memory Model | ★★★★★ | [go.dev/ref/mem](https://go.dev/ref/mem) | 面试核心考点，也是索引器做对并发的前提 |
-| Go 博客 profiling | ★★★★ | [go.dev/blog/pprof](https://go.dev/blog/pprof) | 把你的性能优化经验迁到 Go 工具链 |
-| Learn Go with Tests | ★★★ | [quii.gitbook.io/learn-go-with-tests](https://quii.gitbook.io/learn-go-with-tests) | TDD 学 Go，工程习惯正 |
-| tokio tutorial | ★★★★★ | [tokio.rs/tokio/tutorial](https://tokio.rs/tokio/tutorial) | 不读这个给 Reth 提 PR 不现实 |
-| The Rust Book | ★★★★ | [doc.rust-lang.org/book](https://doc.rust-lang.org/book/) | 官方教程 |
-| 《Rust 程序设计语言》中译 | ★★★ | [kaisery.github.io/trpl-zh-cn](https://kaisery.github.io/trpl-zh-cn/) | 官方中译，与英文原版对照对齐术语 |
-| 《Rust Atomics and Locks》 | ★★★ | [mara.nl/atomics](https://mara.nl/atomics/) | 免费，Rust 并发模型，读 Reth 的前置 |
-
-### 4.6 英语与面试
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| Odd Lots（Bloomberg 播客） | ★★★★★ | [bloomberg.com/oddlots](https://www.bloomberg.com/oddlots) | 传统金融/支付视角，你听得懂清结算所以能听懂别人听不懂的部分 |
-| Go Time（播客） | ★★★★★ | [changelog.com/gotime](https://changelog.com/gotime) | 边练英语边补 Go |
-| Software Engineering Daily | ★★★★ | [softwareengineeringdaily.com](https://softwareengineeringdaily.com) | 语速适中，适合影子跟读起步 |
-| Bankless | ★★★★ | [bankless.com](https://www.bankless.com) | 听懂英文社区的共同语境 |
-| Unchained | ★★★ | [unchainedcrypto.com/podcasts](https://unchainedcrypto.com/podcasts/) | 行业人物访谈，语速清晰 |
-| italki | ★★★★ | [italki.com](https://www.italki.com) | 一对一，专练技术面试场景 |
-| NeetCode 150 | ★★★★★ | [neetcode.io](https://neetcode.io) | 用 Go 实现，恢复算法手感同时练语言 |
-| System Design Primer | ★★★★★ | [github.com/donnemartin/system-design-primer](https://github.com/donnemartin/system-design-primer) | 补"用英文按框架讲清楚"的表达 |
-| Hello Interview | ★★★★ | [hellointerview.com](https://www.hellointerview.com) | 系统设计专项，贴近真实面试 |
-| interviewing.io | ★★★★ | [interviewing.io](https://interviewing.io) | 真人匿名模拟面试加反馈，比刷题更能定位问题 |
-
-### 4.7 索引器对标（做项目 2 之前读）
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| The Graph 文档 | ★★★★ | [thegraph.com/docs](https://thegraph.com/docs/en/) | 最成熟的去中心化索引，schema/subgraph 是行业参照系 |
-| Ponder | ★★★★ | [ponder.sh](https://ponder.sh) | 代码量小可读性高，最适合精读 reorg 处理 |
-| Envio HyperIndex | ★★★ | [envio.dev](https://envio.dev) | 高性能索引，看设计取舍 |
-| Goldsky / Substreams | ★★★ | [goldsky.com](https://goldsky.com) | 流式索引与并行处理 |
-| Subsquid / SQD | ★★★ | [sqd.dev](https://sqd.dev/) | 与 Ponder 对比架构 |
-| Blockscout | ★★★ | [blockscout.com](https://www.blockscout.com) | 开源浏览器全栈，看索引+API+前端如何组织 |
-| Otterscan | ★★ | [otterscan.io](https://otterscan.io) | 跑在 Erigon 上的轻量浏览器，与精读路线衔接 |
-
-### 4.8 行业数据、中文社区、求职
-
-| 资料 | 推荐 | 链接 | 为什么 |
-| --- | --- | --- | --- |
-| Electric Capital Developer Report | ★★★★★ | [developerreport.com](https://www.developerreport.com) | 判断行业开发者规模与流向的硬数据，每年一份 |
-| DefiLlama | ★★★★★ | [defillama.com](https://defillama.com) | TVL/稳定币供应量/链活跃度，判断赛道热度也是筛雇主工具 |
-| a16z State of Crypto（原 a16z crypto，现 a16z Frontier） | ★★★★ | [a16zfrontier.com](https://a16zfrontier.com/posts/article/state-of-crypto-report-2025/) | 行业结构与趋势，每年更新读最新版 |
-| Dune | ★★★★ | [dune.com](https://dune.com) | SQL 查链上数据，公开 dashboard 可放简历 |
-| 登链社区 | ★★★★★ | [learnblockchain.cn](https://learnblockchain.cn) | 中文最全的区块链开发者社区 |
-| WTF Academy | ★★★★ | [wtf.academy](https://www.wtf.academy) | 中文最系统的 Solidity 免费教程 |
-| CryptoJobs | ★★★★★ | [cryptocurrencyjobs.co](https://cryptocurrencyjobs.co) | 覆盖面广，可按 remote/engineering 筛 |
-| Web3.career | ★★★★ | [web3.career](https://web3.career) | 远程岗为主带薪资区间 |
-| Remote3 | ★★★★ | [remote3.co](https://remote3.co) | 只做 Web3 远程岗 |
-| LinkedIn | ★★★★★ | [linkedin.com](https://www.linkedin.com) | 交易所/合规/跨境支付公司的主渠道 |
-| Wellfound | ★★★ | [wellfound.com](https://wellfound.com) | 初创为主，能看融资阶段用于尽调 |
-| ETHGlobal | ★★★★ | [ethglobal.com](https://ethglobal.com) | 线上黑客松，最适合在职参加 |
-| Deel / Remote | ★★★ | [deel.com](https://www.deel.com) · [remote.com](https://remote.com) | EOR 发薪平台，先确认接不接受加密雇主的中国服务 |
-
-触达方式：对目标团队核心开发者在 GitHub/Discord 做有价值的贡献再 DM，协议团队大量岗位不公开发布。择时：Web3 招聘强周期，BTC 上涨后三到六个月扩招，简历要在牛市前准备好。
-
 ---
 
 ## 现在就能做的三件事
@@ -405,4 +412,4 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 
 ---
 
-*2026-12-06 整理。仓库贡献者数据查于 2026-12-03，链接复核于 2026-12-06，建议每半年用 4.8 的数据源重新校准。文中不给薪资数字：美国 base 档需要美国工作许可、与你无关，你能拿的是 global remote 档，且多按地理系数打折，谈判时以对方书面报价为准。本文不是法律或税务意见。*
+*2026-12-07 整理。仓库贡献者数据查于 2026-12-03；ETHGlobal 赛程、赞助商与奖项查于 2026-12-07；94 个外链同日经浏览器逐条打开核验，途中修掉三个写错的域名（FATF 是 fatf-gafi.org 不是 fatf-gaf.org、Notabene 文档在 devx 子域、Glenbrook 已迁到 glenbrook.com）。多数行业站点有 Cloudflare 质询，curl 会 403 或因 DNS 污染假失败，日后复核请用浏览器。建议每半年用 3.9 的数据源重新校准。文中不给薪资数字：美国 base 档需要美国工作许可、与你无关，你能拿的是 global remote 档，且多按地理系数打折，谈判时以对方书面报价为准。本文不是法律或税务意见。*
