@@ -129,7 +129,7 @@ B 不是放弃 Web3。路径 B 期间，公开作品、英语、开源贡献全�
 
 **智能合约/DeFi 开发。** 供给过剩；是写业务逻辑不是写系统，你 6 年分布式经验几乎用不上；熊市第一批被裁。但必须懂——能读、能用 Foundry 写并测一个 ERC-20，这是行业通用语言、面试必问。投入一到两个月封顶。
 
-**审计竞赛当副业。** 听起来"不受地域限制、不需雇主、可匿名"，但前两条里有一条站不住：平台要发奖金就得处理 OFAC 合规，普遍有 KYC 和辖区核验，"匿名"最多是对同行匿名；奖金结算又落回收款风险。更关键的是在每周 8–12 小时的预算下，一条要一两年高强度练习、还和主线抢同一种时间的支线是分流器不是加速器，而且 Code4rena 名次对清结算后端岗位几乎没有信号价值。安全资料保留为风险素养（见 3.2 的 SlowMist 与 Rekt），不作为收入路径。
+**审计竞赛当副业。** 听起来"不受地域限制、不需雇主、可匿名"，但前两条里有一条站不住：平台要发奖金就得处理 OFAC 合规，普遍有 KYC 和辖区核验，"匿名"最多是对同行匿名；奖金结算又落回收款风险。更关键的是在每周 10 小时（8 主线 + 2 英语）的预算下，一条要一两年高强度练习、还和主线抢同一种时间的支线是分流器不是加速器，而且 Code4rena 名次对清结算后端岗位几乎没有信号价值。安全资料保留为风险素养（见 3.2 的 SlowMist 与 Rekt），不作为收入路径。
 
 **MEV 研究、ZK、DePIN/GameFi/AI×Crypto。** 前两者门槛和转型成本太高（18–36 个月），后者叙事驱动、初创居多、发薪不稳定，都不适合作为第一份 Web3 工作。
 
@@ -455,11 +455,20 @@ B 不是放弃 Web3。路径 B 期间，公开作品、英语、开源贡献全�
 
 博客写中文也写英文，英文价值远高于中文。但有一条法律红线：**只写通用工程原理和你自己项目的实现，不写任何前雇主的架构、数据、故障或流程细节。** 写阿里内部的分库分表方案、幂等实现、双 11 容量数据、故障复盘，可能违反保密协议构成商业秘密泄露，而你正准备靠这些博客去面试潜在竞争者。安全选题例如：为链上索引器设计 reorg 安全的一致性模型；用金融对账的思路做稳定币储备金证明；链上结算 vs SWIFT（只写公开标准）；一个 Java 后端读 Rust 客户端的记录。
 
-黑客松有两条互不相干的渠道，别混。**ETHGlobal 线上赛**（官网标 Async Hackathon）一年约四场，每场 8–13 天全程异步，Apply to Attend 制。2026 年的四场是 HackMoney（1/30–2/11）、Open Agents（4/24–5/6）、ETHOnline（9/4–9/16）、Agentic Markets（12/3–12/10）；upcoming 里不挂下一场就得主动盯日历，大致一季度一次。按每周 10 小时（8 主线 + 2 英语）的预算，两周异步赛吃得下，不需要请假。IRL 场次在戛纳、纽约、东京、里斯本，签证加请假对兼顾家庭不划算，只有东京勉强可考虑。**L2 生态赛不在 ETHGlobal**：2026 年两场线上赛的赞助商是 The Graph、Hedera、Arc、World、1inch、ENS、Uniswap、Ledger、Privy、Chainlink，没有 Scroll/Arbitrum/Base——这三家各自办自己的 builder 计划，要投得去它们官网。
+黑客松有两条互不相干的渠道，别混。**ETHGlobal 线上赛**（官网标 Async Hackathon）一年约四场，每场 8–13 天全程异步，Apply to Attend 制；upcoming 里不挂下一场就得主动盯日历，大致一季度一次。按每周 10 小时（8 主线 + 2 英语）的预算，两周异步赛吃得下，不需要请假。IRL 场次在戛纳、纽约、东京、里斯本，签证加请假对兼顾家庭不划算，只有东京勉强可考虑。**L2 生态赛不在 ETHGlobal**：Scroll/Arbitrum/Base 各自办自己的 builder 计划，要投得去它们官网。
 
-2026 年 ETHGlobal 改了规则，"your project doesn't have to start at zero"，新增 Extend Open Source 赛道，允许带自己维护的仓库、或扩展已有开源项目参赛。这意味着上面第 2、3 个作品能直接当参赛作品，不必为比赛另做一个玩具；但该规则目前只在 Agentic Markets 一场宣布过，每场报名前先去 Rules 页确认。选题挑赞助商里做标准与数据基础设施的那条：The Graph 的 Best Use of Composable or Standardized Graph Products 明确写了"为新兴标准贡献可复用 Substreams 模块也算"，与作品 2 是同一件事，而 agent 类主题赛道人满为患。
+2026 年 ETHGlobal 改了规则，"your project doesn't have to start at zero"，新增 Extend Open Source 赛道，允许带自己维护的仓库、或扩展已有开源项目参赛。这意味着上面第 2、3 个作品能直接当参赛作品，不必为比赛另做一个玩具；每场报名前先去 Rules 页确认。选题挑赞助商里做标准与数据基础设施的那条——与作品 2 是同一件事，而 agent 类主题赛道人满为患。
 
-Grant 看 Ethereum Foundation ESP（滚动申请，不是年度一轮）、Arbitrum、Scroll 生态资助，背书价值远大于钱。但奖金和 grant 普遍以 USDC 打到需验证的钱包——ETHOnline 2026 Finalist 就是每人 1000 USDC，这正是第一节的收款红线。申请前先问能否法币电汇；不能就把这笔钱当留在海外钱包的信用资产，别为几千美元去趟 OTC。评委名单是另一份回报：ETHGlobal 各场评委来自 The Graph、Hedera、Uniswap、ENS、Chainlink、Ledger、Privy、BuidlGuidl，这些人就是"混社区→被内推"里该混熟的对象，也印证 3.9 的触达方式。
+Grant 看 Ethereum Foundation ESP（滚动申请，不是年度一轮）、Arbitrum、Scroll 生态资助，背书价值远大于钱。但奖金和 grant 普遍以 USDC 打到需验证的钱包——这正是第一节的收款红线。申请前先问能否法币电汇；不能就把这笔钱当留在海外钱包的信用资产，别为几千美元去趟 OTC。评委名单是另一份回报：评委就是"混社区→被内推"里该混熟的对象，也印证 3.9 的触达方式。具体赛程、赞助商与奖金数额见下方时效块，以官网当年为准。
+
+**2026 赛事实况（查于 2026-12-07，会过期，报名前以官网当年为准）**
+
+- 2026 年的四场是 HackMoney（1/30–2/11）、Open Agents（4/24–5/6）、ETHOnline（9/4–9/16）、Agentic Markets（12/3–12/10）
+- 2026 年两场线上赛的赞助商是 The Graph、Hedera、Arc、World、1inch、ENS、Uniswap、Ledger、Privy、Chainlink，没有 Scroll/Arbitrum/Base
+- 该规则目前只在 Agentic Markets 一场宣布过
+- The Graph 的 Best Use of Composable or Standardized Graph Products 明确写了"为新兴标准贡献可复用 Substreams 模块也算"
+- ETHOnline 2026 Finalist 就是每人 1000 USDC
+- ETHGlobal 各场评委来自 The Graph、Hedera、Uniswap、ENS、Chainlink、Ledger、Privy、BuidlGuidl
 
 做第 2 个作品之前先读对标，搞清哪些已经被解决：
 
@@ -596,7 +605,7 @@ Grant 看 Ethereum Foundation ESP（滚动申请，不是年度一轮）、Arbit
 
 ### 3.12 24 个月时间表
 
-按每周 10 小时（8 主线 + 2 英语）可用时间算，是 24 个月不是 18 个月。执行顺序与每步佐证见 3.0，本表只保留分级检查点，未达标就改道：
+按每周 10 小时（8 主线 + 2 英语）算，是 24 个月不是 18 个月。执行顺序与每步佐证见 3.0，本表只保留分级检查点，未达标就改道：
 
 | 阶段 | 目标 | 检查点 |
 | --- | --- | --- |
