@@ -222,7 +222,13 @@ B 不是放弃 Web3。路径 B 期间，公开作品、英语、开源贡献全�
 
 ### 3.1 语言与系统能力
 
-Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付公司大量用，从 Java 迁移最平滑。但"能写"到"能过面试"隔着 goroutine/channel 与 select、context 取消传播、data race 与 `-race`、pprof/trace、Go 内存模型——这些正是 Java 转 Go 最容易翻车、也是面试核心考点，资料见下表。Rust 其次，上限最高（Reth、Solana、高性能撮合），但 Reth 是 tokio 重度异步项目，只读完 The Rust Book 提不了 PR，必须补 async 和并发。Java 别丢，是最低成本入场券。Solidity 必修非主线，封顶两个月。TypeScript 顺带，写工具够用。
+- **Go 优先**：协议客户端、RPC 基础设施、交易所后端、跨境支付公司大量用，从 Java 迁移最平滑。但"能写"到"能过面试"隔着 goroutine/channel 与 select、context 取消传播、data race 与 `-race`、pprof/trace、Go 内存模型——这些正是 Java 转 Go 最容易翻车、也是面试核心考点，资料见下表。
+- **Rust 其次**：上限最高（Reth、Solana、高性能撮合），但 Reth 是 tokio 重度异步项目，只读完 The Rust Book 提不了 PR，必须补 async 和并发。
+- **Java 别丢**：是最低成本入场券。
+- **Solidity**：必修非主线，封顶两个月。
+- **TypeScript**：顺带，写工具够用。
+
+**系统经典（撮合/低延迟方向）**
 
 | 资料 | 推荐 | 链接 | 为什么 |
 | --- | --- | --- | --- |
@@ -231,12 +237,22 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 | Mechanical Sympathy | ★★★★ | [mechanical-sympathy.blogspot.com](https://mechanical-sympathy.blogspot.com) | Disruptor 作者的后续思考，JVM/硬件层低延迟 |
 | Aeron | ★★★ | [github.com/aeron-io/aeron](https://github.com/aeron-io/aeron) | Disruptor 思想的现代工程化落地 |
 | Kafka 文档 | ★★★★ | [kafka.apache.org/documentation](https://kafka.apache.org/documentation/) | Web3 基础设施与合规工具商的默认消息层 |
+
+**Go（主线语言）**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | A Tour of Go | ★★★★★ | [go.dev/tour](https://go.dev/tour/) | Java 背景一两天过完 |
 | Effective Go | ★★★★★ | [go.dev/doc/effective_go](https://go.dev/doc/effective_go) | 专治 Java 味的 Go |
 | 《100 Go Mistakes》 | ★★★★★ | [100go.co](https://100go.co) | 并发/context/性能陷阱，Java 转 Go 必读 |
 | Go Memory Model | ★★★★★ | [go.dev/ref/mem](https://go.dev/ref/mem) | 面试核心考点，也是索引器做对并发的前提 |
 | Go 博客 profiling | ★★★★ | [go.dev/blog/pprof](https://go.dev/blog/pprof) | 把你的性能优化经验迁到 Go 工具链 |
 | Learn Go with Tests | ★★★ | [quii.gitbook.io/learn-go-with-tests](https://quii.gitbook.io/learn-go-with-tests) | TDD 学 Go，工程习惯正 |
+
+**Rust（辅线，提 Rust 仓库 PR 前读）**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | tokio tutorial | ★★★★★ | [tokio.rs/tokio/tutorial](https://tokio.rs/tokio/tutorial) | 不读这个给 Reth 提 PR 不现实 |
 | The Rust Book | ★★★★ | [doc.rust-lang.org/book](https://doc.rust-lang.org/book/) | 官方教程 |
 | 《Rust 程序设计语言》中译 | ★★★ | [kaisery.github.io/trpl-zh-cn](https://kaisery.github.io/trpl-zh-cn/) | 官方中译，与英文原版对照对齐术语 |
@@ -254,7 +270,16 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 
 - [JSON-RPC](<以太坊客户端 API/JSON-RPC.md>)：最高优先级。后端每天调的接口，也是你两个项目唯一的数据入口
 - [后端 API](<以太坊客户端 API/后端 API.md>)，编程语言里的 [Golang](<以太坊客户端 API/编程语言/Golang.md>) / [Rust](<以太坊客户端 API/编程语言/Rust.md>) / [Java](<以太坊客户端 API/编程语言/Java.md>) / [JavaScript](<以太坊客户端 API/编程语言/JavaScript.md>)：各语言客户端库长什么样，决定你的 demo 用什么写
-- 智能合约 9 篇，达到能读、能用 Foundry 写并测：[智能合约](<以太坊技术栈/智能合约/智能合约.md>)、[剖析](<以太坊技术栈/智能合约/智能合约剖析.md>)、[与智能合约交互](<以太坊技术栈/智能合约/与智能合约交互.md>)、[测试](<以太坊技术栈/智能合约/测试智能合约.md>)、[部署](<以太坊技术栈/智能合约/部署智能合约.md>)、[安全](<以太坊技术栈/智能合约/智能合约安全.md>)、[库](<以太坊技术栈/智能合约/智能合约库.md>)、[编译](<以太坊技术栈/智能合约/编译智能合约.md>)、[升级](<以太坊技术栈/智能合约/升级智能合约.md>)
+- 智能合约 9 篇，达到能读、能用 Foundry 写并测：
+  - [智能合约](<以太坊技术栈/智能合约/智能合约.md>)
+  - [剖析](<以太坊技术栈/智能合约/智能合约剖析.md>)
+  - [与智能合约交互](<以太坊技术栈/智能合约/与智能合约交互.md>)
+  - [测试](<以太坊技术栈/智能合约/测试智能合约.md>)
+  - [部署](<以太坊技术栈/智能合约/部署智能合约.md>)
+  - [安全](<以太坊技术栈/智能合约/智能合约安全.md>)
+  - [库](<以太坊技术栈/智能合约/智能合约库.md>)
+  - [编译](<以太坊技术栈/智能合约/编译智能合约.md>)
+  - [升级](<以太坊技术栈/智能合约/升级智能合约.md>)
 - [ERC-20](<进阶/标准/代币标准/ERC-20：同质化代币.md>)：稳定币就是一个 ERC-20 合约，支付方向的核心标准
 - [开发网络](<以太坊技术栈/开发网络.md>)：动手前必读，讲本地测试网怎么起
 
@@ -291,32 +316,63 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 
 本仓库之外的配套资料：
 
+**核心教材与规范**
+
 | 资料 | 推荐 | 链接 | 为什么 |
 | --- | --- | --- | --- |
 | 本仓库（ethereum.org 中文镜像） | ★★★★★ | [目录](<目录.md>) | 最正确的起点，按上面 P0/P1/P2 的优先级读，不要顺目录通读 |
 | 《精通以太坊》（开源书） | ★★★★★ | [ethereumbook](https://github.com/ethereumbook/ethereumbook) | 最系统的以太坊技术书，有中文版。官网偏概念、本书偏实现 |
 | Eth2 Book | ★★★★★ | [eth2book.info](https://eth2book.info) | 共识层最权威的技术书，按 fork 分版，读最新版 |
-| EVM Codes | ★★★★ | [evm.codes](https://www.evm.codes) | 操作码的 Gas/堆栈/内存交互速查，比仓库里的操作码表好用 |
 | consensus-specs | ★★★ | [github.com/ethereum/consensus-specs](https://github.com/ethereum/consensus-specs) | 共识层规范，配合 Eth2 Book |
 | EIPs | ★★★ | [eips.ethereum.org](https://eips.ethereum.org) · [github.com/ethereum/EIPs](https://github.com/ethereum/EIPs) | ERC-20/4337/6551 原文 |
-| Vitalik 博客 | ★★★★ | [vitalik.eth.limo](https://vitalik.eth.limo) | 协议演进的第一手思考 |
-| Paradigm Writing | ★★★★ | [paradigm.xyz/writing](https://www.paradigm.xyz/writing) | 技术型 VC 的研究，MEV/共识/密码学质量高 |
+
+**合约工具链（S3 冲刺用）**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | Cyfrin Updraft（免费课） | ★★★★★ | [updraft.cyfrin.io](https://updraft.cyfrin.io) | Foundry 全流程，只看一个课就看这个 |
 | Foundry Book | ★★★★★ | [getfoundry.sh](https://www.getfoundry.sh/) | 新合约项目主流工具链，必须熟练 |
 | Solidity 官方文档 | ★★★★ | [docs.soliditylang.org](https://docs.soliditylang.org/en/latest/) | 重点读 Common Patterns 和 Security Considerations 两章 |
+| EVM Codes | ★★★★ | [evm.codes](https://www.evm.codes) | 操作码的 Gas/堆栈/内存交互速查，比仓库里的操作码表好用 |
+
+**风险素养（事故复盘）**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | SlowMist 被黑档案（中文） | ★★★★★ | [hacked.slowmist.io](https://hacked.slowmist.io) | 读事故复盘是理解链上资金风险最快的方式 |
 | Rekt News | ★★★★★ | [rekt.news/zh](https://rekt.news/zh) | 历史攻击深度复盘，有中文版 |
 | Damn Vulnerable DeFi | ★★★★ | [damnvulnerabledefi.xyz](https://www.damnvulnerabledefi.xyz) | DeFi 漏洞练习，做三五题建立直觉即可 |
+
+**行业视野**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
+| Vitalik 博客 | ★★★★ | [vitalik.eth.limo](https://vitalik.eth.limo) | 协议演进的第一手思考 |
+| Paradigm Writing | ★★★★ | [paradigm.xyz/writing](https://www.paradigm.xyz/writing) | 技术型 VC 的研究，MEV/共识/密码学质量高 |
+
+**中文社区与教程**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | 登链社区 | ★★★★★ | [learnblockchain.cn](https://learnblockchain.cn) | 中文最全的区块链开发者社区 |
 | WTF Academy | ★★★★ | [wtf.academy](https://www.wtf.academy) | 中文最系统的 Solidity 免费教程 |
 
 ### 3.3 支付、清结算与监管（主攻方向的领域知识）
 
-这是主攻方向的领域知识，也是本仓库完全不覆盖的部分——它只讲以太坊本身，不讲你要进的那个行业。要补的是：DeFi 机制（AMM、借贷、清算）、稳定币三种模型与失败案例、ERC-4337/6551、监管（GENIUS Act、MiCA、HKMA、MAS）、传统清算（SWIFT、ISO 20022、T+0/T+2、代理行）、合规工程（KYC/AML、Travel Rule、制裁筛查）。
+这是主攻方向的领域知识，也是本仓库完全不覆盖的部分——它只讲以太坊本身，不讲你要进的那个行业。要补的是：
+
+- DeFi 机制（AMM、借贷、清算）
+- 稳定币三种模型与失败案例
+- ERC-4337/6551
+- 监管（GENIUS Act、MiCA、HKMA、MAS）
+- 传统清算（SWIFT、ISO 20022、T+0/T+2、代理行）
+- 合规工程（KYC/AML、Travel Rule、制裁筛查）
 
 其中传统清结算的纵深业余补不出来——没做过对账、没处理过差错、没对接过代理行，面试一问就露。这正是第二节推荐路径 B 的核心理由：这部分能力只能在工作里长出来，读文档读不出来。
 
 **支付与清结算**
+
+**传统支付基础（先读，不懂原版讲不出对比）**
 
 | 资料 | 推荐 | 链接 | 为什么 |
 | --- | --- | --- | --- |
@@ -324,18 +380,30 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 | ISO 20022（标准） | ★★★★★ | [iso20022.org](https://www.iso20022.org) | 链上结算要对接的报文标准。看懂 pacs/pain 报文族，面试就能把链上结算 vs 传统清算讲透，多数候选人讲不出 |
 | SWIFT ISO 20022 迁移 | ★★★★ | [swift.com/standards/iso-20022](https://www.swift.com/standards/iso-20022) | 传统跨境汇款的现状与痛点，反衬稳定币结算的价值 |
 | BIS CPMI / FSB 跨境支付路线图 | ★★★★ | [bis.org](https://www.bis.org) · [fsb.org](https://www.fsb.org) | "为什么稳定币被严肃对待"的官方叙事。深链已改版，进站搜 CPMI 或 cross-border payments roadmap |
+
+**发行方与支付公司文档（做对账 demo 前读）**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | Circle Transparency（USDC 月度 attestation） | ★★★★★ | [circle.com/transparency](https://www.circle.com/transparency) | 储备金对账的真实工程与审计形态，比 API 文档有用十倍。做对账 demo 前先看它 |
 | Circle 开发者文档 | ★★★★ | [developers.circle.com](https://developers.circle.com) | 发行方怎么把 Mint/Burn/Transfer 包装成企业接口 |
 | Paxos Attestations | ★★★★ | [paxos.com](https://paxos.com) | 与 Circle 对照，看不同发行方的储备金披露差异 |
 | BVNK 文档 | ★★★★ | [docs.bvnk.com](https://docs.bvnk.com) | 跨境支付公司怎么把链上结算包装成企业 API，就是你要做的事 |
 | Stripe Stablecoins 文档 | ★★★ | [docs.stripe.com/stablecoins](https://docs.stripe.com/stablecoins) | 传统支付巨头收购 Bridge 后如何集成稳定币，文档已从 crypto 改名 stablecoins |
 | Zero Hash | ★★★ | [zerohash.com](https://zerohash.com) | 稳定币 BaaS 基础设施，也是路径 B 的目标雇主类型 |
+
+**DeFi 与托管机制**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | Aave 文档 | ★★★★ | [aave.com/docs](https://aave.com/docs) | 借贷与清算机制。清算是资金系统工程，与你背景最贴、面试高频 |
 | Uniswap 文档 + V3 whitepaper | ★★★ | [developers.uniswap.org/docs](https://developers.uniswap.org/docs) | AMM 与集中流动性 |
 | Fireblocks 文档 | ★★★ | [developers.fireblocks.com](https://developers.fireblocks.com/) | 机构托管与 MPC 钱包的工程实践 |
 | Safe 文档 | ★★★ | [docs.safe.global](https://docs.safe.global) | 多签金库事实标准，对账 demo 会用到 |
 
 **监管与合规工程**
+
+**监管原文（读原文，别读二手解读）**
 
 | 资料 | 推荐 | 链接 | 为什么 |
 | --- | --- | --- | --- |
@@ -346,8 +414,18 @@ Go 优先。协议客户端、RPC 基础设施、交易所后端、跨境支付�
 | MAS 稳定币框架 | ★★★★ | [mas.gov.sg/regulation](https://www.mas.gov.sg/regulation) | 新加坡框架，路径 B 的主要落脚点之一 |
 | FinCEN | ★★★ | [fincen.gov](https://www.fincen.gov) | 美国反洗钱监管，Travel Rule 源头 |
 | FATF Travel Rule 指引 | ★★★★ | [fatf-gafi.org](https://www.fatf-gafi.org/en/publications/Fatfrecommendations/update-Recommendation-16-payment-transparency-june-2025.html) | Recommendation 16 就是 Travel Rule 本体，稳定币支付公司的核心合规义务。注意官方域名是 fatf-gafi.org |
+
+**合规工程接口（日常工作形态）**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | Notabene 集成文档 | ★★★★ | [devx.notabene.id](https://devx.notabene.id/) | Travel Rule 在 API 层长什么样，比政策原文更接近日常工作 |
 | OFAC SDN 名单 | ★★★★ | [ofac.treasury.gov](https://ofac.treasury.gov) | 制裁筛查数据源，合规加密公司都在对接 |
+
+**合规工具商（学习资料，也是第一梯队雇主）**
+
+| 资料 | 推荐 | 链接 | 为什么 |
+| --- | --- | --- | --- |
 | Chainalysis | ★★★★ | [chainalysis.com](https://www.chainalysis.com) | 资金流追踪龙头，也是第一梯队雇主。读它的公开文档就是在备它的面试 |
 | TRM Labs | ★★★★ | [trmlabs.com](https://www.trmlabs.com) | 同上，风险情报与合规 |
 | Elliptic | ★★★ | [elliptic.co](https://www.elliptic.co) | 同上，伦敦团队，对 APAC 相对友好 |
