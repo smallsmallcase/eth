@@ -465,7 +465,7 @@ Grant 看 Ethereum Foundation ESP（滚动申请，不是年度一轮）、Arbit
 
 - 2026 年的四场是 HackMoney（1/30–2/11）、Open Agents（4/24–5/6）、ETHOnline（9/4–9/16）、Agentic Markets（12/3–12/10）
 - 2026 年两场线上赛的赞助商是 The Graph、Hedera、Arc、World、1inch、ENS、Uniswap、Ledger、Privy、Chainlink，没有 Scroll/Arbitrum/Base
-- 该规则目前只在 Agentic Markets 一场宣布过
+- Extend Open Source 新规则目前只在 Agentic Markets 一场宣布过
 - The Graph 的 Best Use of Composable or Standardized Graph Products 明确写了"为新兴标准贡献可复用 Substreams 模块也算"
 - ETHOnline 2026 Finalist 就是每人 1000 USDC
 - ETHGlobal 各场评委来自 The Graph、Hedera、Uniswap、ENS、Chainlink、Ledger、Privy、BuidlGuidl
