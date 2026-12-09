@@ -164,7 +164,7 @@ B 不是放弃 Web3。路径 B 期间，公开作品、英语、开源贡献全�
 | S8 面试机器 | M13–M18 | 约 120 小时 | M18 ≥2 次真实面试，撑住 45 分钟英文技术面试 |
 | S9 贡献、触达、投递、落地 | M13–M24 | M13–M18 约 60 小时，其后以投递面试为主 | M24 满足全部离职条件，否则回 M12 判断路径 B |
 
-**怎么读这个计划**：每周只看「做→验」，验不过就重做，砍范围不砍期限；每步的排序理由、成本算术、失败预案在文末[附录](<#附：S0–S9 的排序论证>)，第一次采纳时通读一遍，想跳步时再回去读那一步。[3.1](<#3.1 语言与系统能力>)–[3.11](<#3.11 什么时候才离职>) 是资料库，回答"有什么"；这一节回答"先做什么、后做什么、为什么是这一步"。94 个链接不是待办清单，是字典——整个计划只按顺序用到其中约 40 个，其余按需查；[3.12](<#3.12 24 个月时间表>) 的检查点不变，这里是它的执行序列。
+**怎么读这个计划**：每周只看「做→验」，验不过就重做，砍范围不砍期限；每步的排序理由、成本算术、失败预案在本节末尾的[附录](<#附：S0–S9 的排序论证>)，第一次采纳时通读一遍，想跳步时再回去读那一步。[3.1](<#3.1 语言与系统能力>)–[3.11](<#3.11 什么时候才离职>) 是资料库，回答"有什么"；这一节回答"先做什么、后做什么、为什么是这一步"。94 个链接不是待办清单，是字典——整个计划只按顺序用到其中约 40 个，其余按需查；[3.12](<#3.12 24 个月时间表>) 的检查点不变，这里是它的执行序列。
 
 **预算口径**：每周 10 小时桌面时间 = 8 小时主线 + 2 小时英语（[italki](https://www.italki.com)、英文读写）；每天 30 分钟播客影子跟读放在通勤和运动里，不占桌面预算。每阶段的小时数已扣掉约 15% 缓冲——你在交易团队，618/双11 大促 on-call 和家庭事务必然吃掉某些周，缓冲就是为这个留的。某步超时，砍范围不砍期限；周预算掉到 8 小时以下时按文末降级规则砍，不要拉长战线。
 
@@ -274,7 +274,7 @@ S3 结束时你有了链上词汇和一个合约作品；这一步产出全计�
 对账 demo 和索引器已经在手；这一步与 S5 并行，拿到第一个被别人仓库合并的 PR——不需要任何人批准你的护照，合并记录就是你的行业身份。它是 M12 改道判据之一，不能拖到 M12 才动手。
 
 做：
-1. 按[第二节](<#二、选哪个方向>)判据实测候选仓库近 90 天外部首贡合并率，再选目标。
+1. 按[第二节](<#二、选哪个方向>)判据实测候选仓库近 90 天外部首次贡献者 PR 的合并率，再选目标。
 2. 读 [Erigon](https://github.com/erigontech/erigon) 理解 staged-sync（分阶段同步架构）——Go 写的，对后端最易读。
 3. 若选 Rust 仓库，先补 [tokio tutorial](https://tokio.rs/tokio/tutorial)、[The Rust Book](https://doc.rust-lang.org/book/)、[《Rust Atomics and Locks》](https://mara.nl/atomics/)（见 [3.1](<#3.1 语言与系统能力>)/[3.4](<#3.4 协议客户端与开源贡献>)）再提 PR。
 4. 若 review 带宽实测不足，[go-ethereum](https://github.com/ethereum/go-ethereum)（Go）是语言成本最低的备选，Rust 深读推迟到 M13+。
@@ -290,7 +290,7 @@ S3 结束时你有了链上词汇和一个合约作品；这一步产出全计�
 S4 的 demo 加这一步的词汇，凑齐路径 B（[第二节](<#二、选哪个方向>)）的面试语言——能用英文讲清一笔稳定币跨境支付与 SWIFT 代理行路径的对比。与 S5/S6 并行，每周分配见开头「M7–M12 并行期每周分配」表。
 
 做：
-1. 先读[《Payments Systems in the U.S.》](https://glenbrook.com/product/payments-systems-in-the-us-a-guide-for-the-payments-professionals/)，再读 [ISO 20022](https://www.iso20022.org) 的 pacs/pain 报文族。
+1. 先读[《Payments Systems in the U.S.》](https://glenbrook.com/product/payments-systems-in-the-us-a-guide-for-the-payments-professionals/)，再读 [ISO 20022](https://www.iso20022.org) 的 pacs（清算结算）/pain（支付发起）报文族。
 2. 读 [GENIUS Act](https://www.congress.gov/bill/119th-congress/senate-bill/1582) 原文，再读 [MiCA](https://www.esma.europa.eu/esmas-activities/digital-finance-and-innovation/markets-crypto-assets-regulation-mica)/[HKMA](https://www.hkma.gov.hk)/[MAS](https://www.mas.gov.sg/regulation) 监管框架。
 3. 最后读 [FATF Travel Rule](https://www.fatf-gafi.org/en/publications/Fatfrecommendations/update-Recommendation-16-payment-transparency-june-2025.html) + [Notabene 文档](https://devx.notabene.id/) + [OFAC SDN](https://ofac.treasury.gov)（资料详解见 [3.3](<#3.3 支付、清结算与监管（主攻方向的领域知识）>)）。
 
