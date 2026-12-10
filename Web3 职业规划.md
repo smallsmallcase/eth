@@ -205,7 +205,7 @@ B 不是放弃 Web3。路径 B 期间，公开作品、英语、开源贡献全�
 自保和网络地基打好了。这一步结束时，你第一次能用 Go 从以太坊上拉到真实的 USDC 转账数据——后面两个作品的所有数据都从这一个入口来。
 
 做：
-1. 过一遍 [A Tour of Go](https://go.dev/tour/)，再读 [Effective Go](https://go.dev/doc/effective_go)（见 [3.1](<#3.1 语言与系统能力>)）。6 年 Java 背景一两天就能过完 Tour，重点是把 Java 味改掉。
+1. 过一遍 [A Tour of Go](https://go.dev/tour/)，再读 [Effective Go](https://go.dev/doc/effective_go)（见 [3.1](<#3.1 语言与系统能力>)）。中文可补充读 [LearnKu《高效的 Go 编程 Effective Go》](https://learnku.com/docs/effective-go/2020)：官方英文原文自 2009 年发布后不再积极更新（官方 Note 已声明不覆盖泛型/modules 等新内容），该译文与官方核心内容基本对齐，中文通读阻力小，适合入门。6 年 Java 背景一两天就能过完 Tour，重点是把 Java 味改掉。
 2. 只读四篇：[JSON-RPC](<以太坊客户端 API/JSON-RPC.md>)、[开发网络](<以太坊技术栈/开发网络.md>)、[ERC-20](<进阶/标准/代币标准/ERC-20：同质化代币.md>)、[后端 API](<以太坊客户端 API/后端 API.md>) 配 [Golang](<以太坊客户端 API/编程语言/Golang.md>)（优先级出处见 [3.2](<#3.2 以太坊基础与本仓库>)）。其余语言库篇按需速读，demo 用 Go 写。
 3. 用公共 RPC 手写第一个 `eth_getLogs` 调用，拉 USDC 合约的 Transfer 事件，处理分页与确认数。本地链用 anvil 起 devnet（开发网络篇有讲），不跑主网全节点。
 
@@ -380,7 +380,7 @@ S4 的 demo 加这一步的词汇，凑齐路径 B（[第二节](<#二、选哪�
 | 资料 | 推荐 | 链接 | 为什么 |
 | --- | --- | --- | --- |
 | A Tour of Go | ★★★★★ | [go.dev/tour](https://go.dev/tour/) | Java 背景一两天过完 |
-| Effective Go | ★★★★★ | [go.dev/doc/effective_go](https://go.dev/doc/effective_go) | 专治 Java 味的 Go |
+| Effective Go | ★★★★★ | [go.dev/doc/effective_go](https://go.dev/doc/effective_go)；中文版 [learnku.com/docs/effective-go/2020](https://learnku.com/docs/effective-go/2020) | 专治 Java 味的 Go。官方原文 2009 年后不再积极更新（不覆盖泛型/modules），中文译文与核心内容基本对齐，入门通读阻力小 |
 | 《100 Go Mistakes》 | ★★★★★ | [100go.co](https://100go.co) | 并发/context/性能陷阱，Java 转 Go 必读 |
 | Go Memory Model | ★★★★★ | [go.dev/ref/mem](https://go.dev/ref/mem) | 面试核心考点，也是索引器做对并发的前提 |
 | Go 博客 profiling | ★★★★ | [go.dev/blog/pprof](https://go.dev/blog/pprof) | 把你的性能优化经验迁到 Go 工具链 |
