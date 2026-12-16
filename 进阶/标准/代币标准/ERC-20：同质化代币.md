@@ -128,7 +128,7 @@ event Approval(address indexed _owner, address indexed _spender, uint256 _value)
 }
 ```
 
-**这是一条真实的 USDC 转账日志**（2026-12-16 从 `https://ethereum-rpc.publicnode.com` 实测取得，区块 26,637,120）。逐字段解读：
+**这是一条真实的 USDC 转账日志**（2026-12-16 从 `https://ethereum-rpc.publicnode.com` 实测取得；`blockNumber` 字段 `0x1967300` = **区块 26,637,056**）。日志本体已用 `eth_getTransactionReceipt` 独立取回逐字节比对，`address`/`blockHash`/`transactionHash`/`topics`/`data`/`logIndex`/`transactionIndex`/`removed` 全部一致。逐字段解读：
 
 | 字段 | 值 | 含义 |
 | --- | --- | --- |
@@ -225,11 +225,14 @@ ERC-20 只有 `Transfer` 和 `Approval` 两个事件，**没有 `Mint` 或 `Burn
 
 链上没有"USDC"这个单位，只有整数。换算靠合约的 `decimals()`：
 
-| 代币 | 合约地址 | `decimals`（实测） | `totalSupply`（实测） |
+| 代币 | 合约地址 | `decimals`（实测） | `totalSupply`（实测，快照区块见下） |
 | --- | --- | --- | --- |
-| **USDC** | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | **6** | 46,527,961,308.63 |
+| **USDC** | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | **6** | 46,527,961,308.63 @ ≈26,637,174 |
 | **USDT** | `0xdAC17F958D2ee523a2206206994597C13D831ec7` | **6** | 80,281,603,379.93 |
 | **DAI** | `0x6B175474E89094C44Da98b954EedeAC495271d0F` | **18** | 4,204,532,411.17 |
+
+> [!IMPORTANT]
+> **`totalSupply` 是瞬时值，引用它必须带区块号。** 本文 §5 的示例输出里 USDC 是 46,538,089,721.86（@ 区块 26,637,023），上表是 46,527,961,308.63（@ ≈26,637,174）——**两个都是真实测值，相差约 151 个区块（半小时），差 1,013 万 USDC**。用归档端点取这条曲线可以看到它并不单调：26,637,120 → 46,531,071,510、26,637,130 → 46,533,387,297（涨）、26,637,160 → 46,528,005,063（跌）、26,637,200 → 46,518,406,547。**铸造和燃烧同时在发生**，所以任何"USDC 总量是 X"的说法不带区块号就是错的，对账系统里更是要按区块存快照而不是存一个当前值。
 
 ETH 和大多数 DeFi 代币是 18 位，**但两个最大的美元稳定币都是 6 位**。把 `decimals` 写死成 18 会让你的金额算错 10¹² 倍——这是稳定币对账系统最典型、也最致命的差错来源。
 
@@ -379,7 +382,9 @@ func main() {
 }
 ```
 
-**实测输出**（2026-12-16）：`decimals=6 totalSupply=46538089721.86 USDC`
+**实测输出**（2026-12-16，区块 26,637,023）：`decimals=6 totalSupply=46538089721.86 USDC`
+
+`totalSupply` 是瞬时值，这个数半小时后就不一样了——为什么必须带区块号见 §4.4。
 
 和 Web3.py 版的两处关键差别：
 
@@ -404,7 +409,16 @@ USDT transfer(to=自己, value=1) from=0xe3478b0bb1a5084567c319096437924948be196
 
 同一时刻对 USDC 做同样的调用，返回的是 `0x0000...0001`（32 字节，`true`）。
 
-**为什么会崩**：严格 ABI 解码器（包括 go-ethereum 的 `abi.Unpack`）期望 32 字节，拿到 0 字节会报 `abi: cannot unmarshal`。历史上大量合约因为直接 `require(token.transfer(...))` 而在 USDT 上失败。
+**为什么会崩**：严格 ABI 解码器期望 32 字节，拿到 0 字节会报错。go-ethereum v1.17.11 上的真实报错文本（在 `abi.ABI.UnpackIntoInterface(&b, "transfer", []byte{})` 上实测）：
+
+```
+abi: attempting to unmarshal an empty string while arguments are expected
+```
+
+> [!WARNING]
+> **别把这条和 `abi: cannot unmarshal X in to Y` 搞混**——那是**类型不匹配**的另一条错误（`accounts/abi/argument.go`）。本文第一版写的就是后者，拿它去 grep 日志会什么都搜不到。空返回和错类型是两种失败，报错文本不同，兜底策略也不同：空返回要特殊处理 USDT 这类合约，类型不匹配说明你的 ABI 和合约对不上。
+
+历史上大量合约因为直接 `require(token.transfer(...))` 而在 USDT 上失败。
 
 **怎么处理**：
 
